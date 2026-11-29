@@ -48,6 +48,7 @@ _: {
 
         outputs = {
           "DP-3" = {
+            mode = "2560x1440@165.000";
             variable-refresh-rate = { };
           };
         };
@@ -140,7 +141,10 @@ _: {
             ];
           };
 
-        input.focus-follows-mouse = _: { };
+        input = {
+          focus-follows-mouse = _: { };
+          mouse.accel-profile = "flat";
+        };
       };
     };
 }
