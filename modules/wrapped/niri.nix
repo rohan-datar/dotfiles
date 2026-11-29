@@ -49,7 +49,9 @@ _: {
         outputs = {
           "DP-3" = {
             mode = "2560x1440@165.000";
-            variable-refresh-rate = { };
+            # VRR swings brightness on this panel (flicker on the desktop and in browsers);
+            # only enable it for windows matched by a `variable-refresh-rate = true` window rule.
+            variable-refresh-rate = _: { props.on-demand = true; };
           };
         };
 
