@@ -48,7 +48,9 @@ _: {
 
         outputs = {
           "DP-3" = {
-            mode = "2560x1440@165.000";
+            # Video goes through an Anker 553 KVM (rated 4K60, ~12.5 Gbps): 165 Hz (~15.7 Gbps)
+            # shows static bands, 120 Hz (~10.6 Gbps) is clean.
+            mode = "2560x1440@119.999";
             # VRR swings brightness on this panel (flicker on the desktop and in browsers);
             # only enable it for windows matched by a `variable-refresh-rate = true` window rule.
             variable-refresh-rate = _: { props.on-demand = true; };
