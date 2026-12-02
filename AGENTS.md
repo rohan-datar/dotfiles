@@ -61,7 +61,7 @@ Hosts are defined in `modules/hosts.nix` with their class and architecture:
 | **europa** | nixos | x86_64 | k3s worker & media server (arr stack, Jellyfin) — no home-manager |
 | **ceres** | nixos | x86_64 | ZFS storage, SMB/NFS, Paperless — no home-manager |
 | **callisto** | nixos | x86_64 | Home Assistant VM, identity, monitoring — no home-manager |
-| **Rohans-MacBook** | darwin | aarch64 | MacBook (Paneru, Homebrew) |
+| **Rohans-MacBook** | darwin | aarch64 | MacBook (OmniWM, Homebrew) |
 
 `perClass` applies `self.modules.<class>.default`. Each host dir (`hosts/{name}/`) has `default.nix` plus `hardware-configuration.nix` and `user.nix` where applicable; everything else is opted into by importing aspects (e.g. `self.modules.nixos.graphical`, `self.modules.nixos.rdatar`).
 

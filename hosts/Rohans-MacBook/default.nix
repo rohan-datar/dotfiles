@@ -8,6 +8,7 @@
 }:
 let
   inherit (pkgs.stdenv.hostPlatform) system;
+  paneru = config.home-manager.users.rohandatar.services.paneru;
 in
 {
   imports = [
@@ -77,17 +78,22 @@ in
     package = inputs.editorconfig.packages.${system}.rdmacs;
   };
 
+  # OmniWM pauses window management unless "Displays have separate Spaces"
+  # is on (the macOS default); pin it so it can't drift.
+  system.defaults.spaces.spans-displays = false;
+
   launchd.user.agents.emacs.serviceConfig.Program =
     "/Applications/Nix Apps/Emacs.app/Contents/MacOS/Emacs";
 
   # paneru is a bare binary run by a home-manager agent: give it a stable
   # signed copy. The store path in the environment makes home-manager restart
-  # the agent when paneru is updated.
-  nix-codesign.programs.paneru = {
-    source = lib.getExe config.home-manager.users.rohandatar.services.paneru.finalPackage;
+  # the agent when paneru is updated. Only active while paneru is imported
+  # (modules/home/_rohandatar/default.nix); OmniWM needs none of this.
+  nix-codesign.programs.paneru = lib.mkIf paneru.enable {
+    source = lib.getExe paneru.finalPackage;
     identifier = "com.github.karinushka.paneru";
   };
-  home-manager.users.rohandatar.launchd.agents.paneru.config = {
+  home-manager.users.rohandatar.launchd.agents.paneru.config = lib.mkIf paneru.enable {
     Program = lib.mkForce config.nix-codesign.programs.paneru.path;
     EnvironmentVariables.NIX_CODESIGN_SOURCE = config.nix-codesign.programs.paneru.source;
   };

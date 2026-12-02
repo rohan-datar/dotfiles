@@ -1,7 +1,7 @@
 {
   imports = [
-    # Trying out paneru; aerospace.nix is kept on disk for easy revert.
-    ./paneru.nix
+    # Trying out OmniWM; paneru.nix and aerospace.nix are kept on disk for easy revert.
+    ./omniwm.nix
   ];
 
   home.username = "rohandatar";

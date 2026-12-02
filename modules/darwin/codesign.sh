@@ -150,6 +150,20 @@ has_developer_signed_nested_code() {
   return 1
 }
 
+# LaunchServices caches each app's code identity. nix-darwin's rsync keeps
+# the store's 1970 mtimes, so LaunchServices never notices the re-signed
+# bundle and launches it against the stale (ad-hoc) record, which AMFI
+# rejects as a launch constraint violation. Re-register explicitly, in the
+# user's LaunchServices database (it is per user).
+register_app() {
+  local lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
+  if [[ $EUID -eq 0 && -n ${NIX_CODESIGN_USER:-} ]]; then
+    launchctl asuser "$(id -u "$NIX_CODESIGN_USER")" sudo -u "$NIX_CODESIGN_USER" "$lsregister" -f "$1"
+  else
+    "$lsregister" -f "$1"
+  fi
+}
+
 sign_apps() {
   local dir=$1 owner=${2:-}
   [[ -d $dir ]] || return 0
@@ -176,6 +190,7 @@ sign_apps() {
     else
       chmod -R a-w "$app"
     fi
+    register_app "$app" || log "warning: could not re-register ${app##*/} with LaunchServices"
   done
 }
 

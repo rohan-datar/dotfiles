@@ -28,6 +28,8 @@ _: {
         "/usr/bin/env"
         "NIX_CODESIGN_STATE_DIR=${cfg.stateDir}"
         "NIX_CODESIGN_IDENTITY=${cfg.identity}"
+        # LaunchServices registrations are per user; refresh the primary user's.
+        "NIX_CODESIGN_USER=${config.system.primaryUser}"
         "${script}"
       ];
 
