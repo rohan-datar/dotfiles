@@ -1,4 +1,6 @@
 {
+  config,
+  lib,
   pkgs,
   inputs,
   self,
@@ -44,9 +46,9 @@ in
     NH_FLAKE = "/Users/rohandatar/nix";
   };
 
-  # Vicinae launcher: keep the server daemon running at login
   launchd.agents.vicinae = {
     serviceConfig = {
+      Program = "/Applications/Nix Apps/Vicinae.app/Contents/MacOS/vicinae-cli";
       ProgramArguments = [
         "${pkgs.vicinae}/bin/vicinae"
         "server"
@@ -60,7 +62,7 @@ in
     };
   };
 
-  # Remote Login for the albedo VM (and the owner): keys only, never passwords.
+  # Remote Login for albedo
   services.openssh = {
     enable = true;
     extraConfig = ''
@@ -73,6 +75,21 @@ in
   services.emacs = {
     enable = true;
     package = inputs.editorconfig.packages.${system}.rdmacs;
+  };
+
+  launchd.user.agents.emacs.serviceConfig.Program =
+    "/Applications/Nix Apps/Emacs.app/Contents/MacOS/Emacs";
+
+  # paneru is a bare binary run by a home-manager agent: give it a stable
+  # signed copy. The store path in the environment makes home-manager restart
+  # the agent when paneru is updated.
+  nix-codesign.programs.paneru = {
+    source = lib.getExe config.home-manager.users.rohandatar.services.paneru.finalPackage;
+    identifier = "com.github.karinushka.paneru";
+  };
+  home-manager.users.rohandatar.launchd.agents.paneru.config = {
+    Program = lib.mkForce config.nix-codesign.programs.paneru.path;
+    EnvironmentVariables.NIX_CODESIGN_SOURCE = config.nix-codesign.programs.paneru.source;
   };
 
   services.netbird.enable = true;

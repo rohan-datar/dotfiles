@@ -3,6 +3,7 @@
   flake.modules.darwin.default = {
     imports = [
       self.modules.darwin.brew
+      self.modules.darwin.codesign
       self.modules.darwin.documentation
       self.modules.darwin.extras
       self.modules.darwin.nix
