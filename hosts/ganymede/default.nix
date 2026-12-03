@@ -44,6 +44,16 @@ in
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
+  # iLO 4 Virtual Serial Port (iLO Standard has no post-POST graphical console):
+  # `ssh <ilo>` then `vsp`. The VSP is COM2 (ttyS1) by default; RBSU must keep
+  # "Virtual Serial Port" on COM2 and "BIOS Serial Console & EMS" at 115200.
+  # The last console= is /dev/console; systemd-getty-generator starts
+  # serial-getty@ttyS1 for it, and tty0 keeps the local VGA console working.
+  boot.kernelParams = [
+    "console=tty0"
+    "console=ttyS1,115200n8"
+  ];
+
   age.secrets.k3s-token.file = ../../secrets/k3s-token.age;
 
   services.k3s = {
