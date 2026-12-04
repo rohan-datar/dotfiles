@@ -17,7 +17,11 @@
       profile = "ml350-gen9-p100";
       # P100 moved from slot 3 (0a:00.0) to a CPU 2 slot on 2026-12-02.
       gpuPci = "00000000:84:00.0";
-      # iloSensor: set once iLO shows which "NN-PCI n" sensor tracks GPU + 25.
+      # iLO registers the record as "30-PCI 6" (after an iLO reset). It shows the
+      # published value + 5 here, not + 15 as in slot 3: GPU 48/49 C read 63/64 C
+      # on 2026-12-04, so the iLO check expects GPU + 15.
+      iloSensor = "30-PCI 6";
+      iloDisplayOffset = 5;
       # Publish GPU+10 so iLO's fan curve engages earlier: without it the fans
       # peaked at ~47% duty and the Q3_K_M case tripped 78 C at 140 W.
       publishOffset = 10;
