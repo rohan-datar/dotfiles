@@ -123,13 +123,15 @@ let
       # public resolvers, which can't answer them.
       services.resolved.settings.Resolve.FallbackDNS = [ "" ];
 
-      # Org notes, synchronized like the workstations (rclone bisync with the dedicated
-      # Storage Box subaccount; Git snapshots stay Mac-only). Home Manager only for this.
+      # Manage shared coding skills and sync Org notes like on the workstations.
       home-manager = {
         useGlobalPkgs = true;
         useUserPackages = true;
         users.rdatar = {
-          imports = [ self.modules.homeManager.org-notes-sync ];
+          imports = [
+            self.modules.homeManager.coding-agent-skills
+            self.modules.homeManager.org-notes-sync
+          ];
           services.org-notes-sync = {
             enable = true;
             hostId = "pallas";

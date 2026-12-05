@@ -1,4 +1,26 @@
-_: {
+{ self, lib, ... }:
+let
+  skills = ./coding-agent/skills;
+  names = builtins.filter (name: builtins.pathExists (skills + "/${name}/SKILL.md")) (
+    builtins.attrNames (builtins.readDir skills)
+  );
+in
+{
+  # Shared by Albedo, Oh My Pi, and Prime Agent without harness-specific copies.
+  flake.modules.homeManager.coding-agent-skills = {
+    home.file = lib.listToAttrs (
+      map (
+        name:
+        lib.nameValuePair ".agents/skills/${name}" {
+          source = builtins.path {
+            inherit name;
+            path = skills + "/${name}";
+          };
+        }
+      ) names
+    );
+  };
+
   flake.modules.homeManager.coding-agent =
     { pkgs, ... }:
     let
@@ -95,6 +117,8 @@ _: {
 
     in
     {
+      imports = [ self.modules.homeManager.coding-agent-skills ];
+
       home.sessionVariables.PI_CONFIG_FILES = toString ompConfig;
       home.file.".omp/agent/RULES.md".source = ./coding-agent/RULES.md;
       home.file.".prime/agent/extensions/neuralwatt/index.ts".source = ./coding-agent/neuralwatt.ts;

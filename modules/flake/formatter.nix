@@ -38,6 +38,7 @@
           tree-root-file = "flake.nix";
 
           excludes = [
+            "modules/home/_internal/coding-agent/skills/**" # Keep vendored files byte-for-byte upstream.
             "secrets/*"
             "*.md"
           ];
