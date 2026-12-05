@@ -94,8 +94,6 @@ in
 
   # ZFS ARC cap: 16 GiB of 32 (was 8 GiB of 16). Takes effect at boot.
   boot.kernelParams = [ "zfs.zfs_arc_max=${toString arcMax}" ];
-    script = "echo ${toString arcMax} > /sys/module/zfs/parameters/zfs_arc_max";
-  };
   boot.loader.systemd-boot.enable = lib.mkDefault true;
   boot.loader.efi.canTouchEfiVariables = true;
 
