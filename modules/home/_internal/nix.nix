@@ -1,7 +1,6 @@
 _: {
   flake.modules.homeManager.nix = { config, ... }: {
     age.identityPaths = [
-      # Post-quantum age identity (`age-keygen -pq`); skipped until it exists.
       "${config.home.homeDirectory}/.config/age/pq.key"
       "${config.home.homeDirectory}/.ssh/id_ed25519"
       "${config.home.homeDirectory}/.ssh/id_rsa"

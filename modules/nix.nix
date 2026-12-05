@@ -105,7 +105,6 @@ in
     imports = [ sharedNix ];
     config = {
       age.identityPaths = [
-        # Post-quantum age identity (`age-keygen -pq`); skipped until it exists.
         "/Users/rohandatar/.config/age/pq.key"
         "/Users/rohandatar/.ssh/id_ed25519"
         "/Users/rohandatar/.ssh/id_rsa"
