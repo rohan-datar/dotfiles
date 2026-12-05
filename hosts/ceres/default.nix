@@ -92,18 +92,8 @@ in
     ];
   };
 
-  # ZFS ARC cap: 16 GiB of 32 (was 8 GiB of 16). The kernel parameter covers boot; the unit
-  # below applies a changed value live on switch, without a reboot.
+  # ZFS ARC cap: 16 GiB of 32 (was 8 GiB of 16). Takes effect at boot.
   boot.kernelParams = [ "zfs.zfs_arc_max=${toString arcMax}" ];
-  systemd.services.zfs-arc-max = {
-    description = "Apply the ZFS ARC cap (zfs_arc_max) at runtime";
-    wantedBy = [ "multi-user.target" ];
-    after = [ "zfs-import.target" ];
-    restartTriggers = [ (toString arcMax) ];
-    serviceConfig = {
-      Type = "oneshot";
-      RemainAfterExit = true;
-    };
     script = "echo ${toString arcMax} > /sys/module/zfs/parameters/zfs_arc_max";
   };
   boot.loader.systemd-boot.enable = lib.mkDefault true;
