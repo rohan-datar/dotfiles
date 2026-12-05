@@ -13,7 +13,7 @@
       # Ghostty's fish shell integration (fish_handle_reflow for prompt
       # repaint after reflow/wake, OSC 133 prompt marks, cwd reporting).
       # --no-config skips vendor_conf.d where Ghostty normally injects this
-      # locally, and plain ssh never sees Ghostty's env vars at all — so
+      # locally, and plain ssh never sees Ghostty's env vars at all, so
       # remote prompts used to stay blank after the Mac's display woke.
       # Extract the script from the ghostty package itself instead of
       # vendoring it, so it always matches the packaged version. Only the
@@ -63,7 +63,7 @@
 
       # configFile.content is sourced via --init-command on every fish startup
       # (interactive and non-interactive). Guard interactive-only init with
-      # `status is-interactive`. Tools are resolved from PATH — the wrapped
+      # `status is-interactive`. Tools resolve from PATH; the wrapped
       # versions are installed via environment.systemPackages (base.nix).
       configFile.content = ''
         # --no-config disables history by setting fish_history to an invalid

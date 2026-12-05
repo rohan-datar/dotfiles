@@ -12,7 +12,7 @@ in
   #   reboots and moves with the pool. nixpkgs' services.target is deliberately NOT used:
   #   it regenerates /etc/target/saveconfig.json from Nix on every switch, which would drop
   #   democratic-csi's LUNs.
-  # - ZFS rights are delegated (`zfs allow`) on the two k8s datasets only — no sudo for zfs,
+  # - ZFS rights are delegated (`zfs allow`) on the two k8s datasets only, with no sudo for zfs,
   #   so the CSI key cannot touch data-share, paperless, etc. sudo is limited to targetcli.
   #   (targetcli itself can publish any block device: protect the private key, which is a
   #   SOPS secret in oort-cloud.)

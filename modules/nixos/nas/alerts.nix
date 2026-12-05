@@ -1,5 +1,5 @@
 { self, ... }: {
-  # Mail transport (msmtp) comes from the shared `mail` aspect — this aspect
+  # Mail transport (msmtp) comes from the shared `mail` aspect. This aspect
   # only decides what gets mailed and assumes sendmail/msmtp are present.
   flake.modules.nixos.nas-alerts =
     { pkgs, ... }:

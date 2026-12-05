@@ -12,11 +12,8 @@ let
     europa-system-ed25519
     europa-system-rsa
   ];
-  europa-keys = europa-system-keys ++ homelab-user-keys;
-
   ceres-system-ed25519 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBhTxnfP8wJU3mCZKKAZwesBb31QeQ0dSo/Lx0thyG6X";
   ceres-system-keys = [ ceres-system-ed25519 ];
-  ceres-keys = ceres-system-keys ++ homelab-user-keys;
 
   callisto-system-ed25519 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN31h8o/Mo0cBJGV4nfSKEFZ03cy3e5mJ/Ic2VTsiPQN";
   callisto-system-keys = [ callisto-system-ed25519 ];
@@ -86,19 +83,8 @@ let
 in
 {
   "smbcredentials.age".publicKeys = rdatar-desktop ++ home-desktop;
-  "homepage-env.age".publicKeys = europa-keys;
   "nix-access-tokens.conf.age".publicKeys = allKeys;
   "smtp-password.age".publicKeys = allKeys;
-  "authelia-jwt-secret.age".publicKeys = callisto-keys ++ rdatar-macbook;
-  "authelia-session-secret.age".publicKeys = callisto-keys ++ rdatar-macbook;
-  "authelia-storage-encryption-key.age".publicKeys = callisto-keys ++ rdatar-macbook;
-  "authelia-oidc-issuer-key.age".publicKeys = callisto-keys ++ rdatar-macbook;
-  "authelia-oidc-hmac-secret.age".publicKeys = callisto-keys ++ rdatar-macbook;
-  "lldap-env.age".publicKeys = callisto-keys ++ rdatar-macbook;
-  "lldap-admin-password.age".publicKeys = callisto-keys ++ rdatar-macbook;
-  "cloudflare-dns-token.age".publicKeys =
-    europa-system-keys ++ callisto-system-keys ++ homelab-user-keys;
-  "grafana-authelia-oidc-secret.age".publicKeys = callisto-keys ++ rdatar-macbook;
   "upgrade-ntfy-env.age".publicKeys =
     homelab-user-keys
     ++ rdatar-macbook

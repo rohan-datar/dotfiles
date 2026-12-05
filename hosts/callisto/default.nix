@@ -32,16 +32,10 @@ in
   # etcd server: own upgrade window, apart from io (04:00) and ceres (05:00).
   system.autoUpgrade.dates = "*-*-* 06:30";
 
-  # No aspect sets a bootloader; ceres now declares its own systemd-boot in its host module.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
   systemd.settings.Manager.RuntimeWatchdogSec = "30s";
-
-  environment.variables = {
-    FLAKE = "/home/rdatar/nix";
-    NH_FLAKE = "/home/rdatar/nix";
-  };
 
   services.k3s.extraKubeletConfig = {
     # HAOS is configured for 4 GiB; the whole host used ~5.2 GiB before k3s.
@@ -91,6 +85,5 @@ in
     '';
   };
 
-  time.timeZone = "America/Chicago";
   system.stateVersion = "25.11";
 }

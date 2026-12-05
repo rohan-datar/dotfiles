@@ -11,7 +11,7 @@ concurrency:
     paths-ignore:
       - '**/*.md'
       - .github/**
-      - home/rdatar/assets/**
+      - modules/home/_rdatar/assets/**
   workflow_dispatch: {}
   workflow_call:
     inputs:

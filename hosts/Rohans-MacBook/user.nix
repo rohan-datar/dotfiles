@@ -14,9 +14,5 @@
       enableGitSnapshots = true;
     };
 
-    programs = {
-      bat.enable = true;
-      carapace.enable = true;
-    };
   };
 }

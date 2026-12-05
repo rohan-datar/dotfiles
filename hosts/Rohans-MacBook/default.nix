@@ -41,11 +41,7 @@ in
     computerName = "Rohans-MacBook";
   };
 
-  environment.variables = {
-    LC_ALL = "en_US.UTF-8";
-    FLAKE = "/Users/rohandatar/nix";
-    NH_FLAKE = "/Users/rohandatar/nix";
-  };
+  environment.variables.LC_ALL = "en_US.UTF-8";
 
   launchd.agents.vicinae = {
     serviceConfig = {

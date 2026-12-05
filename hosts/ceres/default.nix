@@ -39,11 +39,6 @@ in
   };
   users.groups.rdatar.gid = 3001;
 
-  environment.variables = {
-    FLAKE = "/home/rdatar/nix";
-    NH_FLAKE = "/home/rdatar/nix";
-  };
-
   services.k3s = {
     extraFlags = lib.mkAfter [ "--node-taint=node-role.kubernetes.io/control-plane=:NoSchedule" ];
     extraKubeletConfig = {
@@ -75,7 +70,7 @@ in
           address = topology.hosts.ceres.lanAddress;
           prefixLength = 19;
         }
-      ]; # REPLACE iface name
+      ];
     };
     defaultGateway = {
       address = topology.gatewayAddress;
@@ -111,6 +106,5 @@ in
   # etcd server: own upgrade window, apart from the other servers (see auto-upgrade.nix).
   system.autoUpgrade.dates = "*-*-* 05:00";
 
-  time.timeZone = "America/Chicago";
   system.stateVersion = "25.11";
 }

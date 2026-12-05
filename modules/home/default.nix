@@ -12,10 +12,8 @@
     ./_internal/nix-index.nix
     ./_internal/coding-agent.nix
     ./_internal/ssh.nix
-    ./_internal/zsh.nix
     ./_internal/neovim-full.nix
     ./_internal/zed.nix
-    ./_internal/kitty.nix
     ./_internal/kubernetes.nix
   ];
 
@@ -32,9 +30,7 @@
       self.modules.homeManager.nix-index
       self.modules.homeManager.coding-agent
       self.modules.homeManager.ssh
-      self.modules.homeManager.zsh
       self.modules.homeManager.zed
-      self.modules.homeManager.kitty
       self.modules.homeManager.kubernetes
     ];
   };

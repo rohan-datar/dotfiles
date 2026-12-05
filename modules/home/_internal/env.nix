@@ -12,7 +12,7 @@ in
     }:
     let
       inherit (lib.modules) mkIf;
-      inherit (pkgs.stdenv) isLinux;
+      inherit (pkgs.stdenv.hostPlatform) isLinux;
 
       flakePath = "${config.home.homeDirectory}/nix";
 

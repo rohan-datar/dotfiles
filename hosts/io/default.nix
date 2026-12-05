@@ -31,11 +31,6 @@ in
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  environment.variables = {
-    FLAKE = "/home/rdatar/nix";
-    NH_FLAKE = "/home/rdatar/nix";
-  };
-
   services.k3s.clusterInit = true;
   services.keepalived.vrrpInstances.k3s-api = {
     interface = "enp1s0";
@@ -65,6 +60,5 @@ in
   # etcd server: own upgrade window, apart from the other servers (see auto-upgrade.nix).
   system.autoUpgrade.dates = "*-*-* 04:00";
 
-  time.timeZone = "America/Chicago";
   system.stateVersion = "25.11";
 }

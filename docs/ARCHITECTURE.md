@@ -1,10 +1,10 @@
-# Configuration Architecture
+# Configuration architecture
 
-This repository follows the **dendritic pattern**: discovered files under `modules/` are flake-parts modules, and features are organized as aspects under `flake.modules.<class>.<name>`. Underscore-prefixed directories are excluded from automatic discovery; their explicit imports are described below.
+This repository uses the dendritic `flake-parts` layout. Discovered files under `modules/` are `flake-parts` modules, and features are exposed as aspects under `flake.modules.<class>.<name>`. Underscore-prefixed directories are skipped by automatic discovery and imported explicitly.
 
-## Flake Structure
+## Flake structure
 
-`flake.nix` uses `flake-parts` and `import-tree` to discover the flake-parts modules under `modules/`:
+`flake.nix` uses `flake-parts` and `import-tree` to discover every non-underscored `.nix` file under `modules/`:
 
 ```nix
 {
@@ -17,132 +17,103 @@ This repository follows the **dendritic pattern**: discovered files under `modul
 }
 ```
 
-`modules/flake/` is discovered by the same import tree as the feature modules. The wrapper framework is imported separately. Discovery registers aspect definitions; it does not enable their NixOS, Darwin, or Home Manager configuration. Host and umbrella imports select which aspects are active.
+`modules/flake/` is discovered by the same import tree. `nix-wrapper-modules` is imported separately. Discovery only registers aspect definitions; host and umbrella imports select which aspects are active.
 
-## Host Management with easy-hosts
+## Host management with easy-hosts
 
-Hosts are defined in `modules/hosts.nix` using the `easy-hosts` flake:
+Hosts are declared in `modules/hosts.nix`:
 
 ```nix
 config.easy-hosts = {
   hosts = {
     home-desktop = { class = "nixos"; };
+    Rohans-MacBook = { arch = "aarch64"; class = "darwin"; };
     europa = { class = "nixos"; };
     ceres = { class = "nixos"; };
     callisto = { class = "nixos"; };
-    Rohans-MacBook = { arch = "aarch64"; class = "darwin"; };
+    io = { class = "nixos"; };
+    ganymede = { class = "nixos"; };
   };
 };
 ```
 
-`easy-hosts` automatically applies the class-specific default aspect set. The host directory name is the real machine hostname (`networking.hostName`), so `just switch` and `nixos-rebuild --flake .` resolve the correct configuration without any extra mapping.
+`easy-hosts` applies `self.modules.<class>.default` and `self.modules.generic.shared` to every host. Each host directory name matches `networking.hostName`, so `just switch` and `nixos-rebuild --flake .` select the right configuration automatically.
 
-## Module System
+## Module system
 
-Automatically discovered modules use the flake-parts module interface. Files in underscore-prefixed directories are imported explicitly and may use a different module interface.
+Automatically discovered modules use the `flake-parts` module interface. Files in underscore-prefixed directories are imported explicitly and may be plain Home Manager modules.
 
-### Flake-level plumbing (`modules/flake/`)
+### Flake configuration (`modules/flake/`)
 
-- `args.nix` — overlays, system configuration, and `perSystem` arguments
-- `formatter.nix` — `treefmt` configuration
-- `modules.nix` — enables the `flake.modules.*` namespace used by aspects
-- the root `Justfile` — workflow recipes (`fmt`, `check`, `rebuild`, `commit`, `switch`, `update`, `clean`); runs from any subdirectory
+- `args.nix`: output systems (`x86_64-darwin` excluded) and `perSystem` `pkgs`.
+- `formatter.nix`: `treefmt` configuration.
+- `modules.nix`: enables the `flake.modules.*` namespace.
+- `wrappers.nix`: excludes Linux-only wrapper packages (`niri`, `noctalia`) on Darwin.
+
+Workflows (`fmt`, `check`, `rebuild`, `commit`, `switch`, `update`, `clean`, `iso`, `install`) live in the root `Justfile`.
 
 ### Flake-level metadata
 
-- `modules/meta.nix` defines `flake.meta.defaults` — flake-wide default programs.
-- `modules/topology.nix` defines the typed `flake.meta.topology` inventory — shared host addresses, gateway, identity provider naming, and media-storage paths.
+- `modules/meta.nix` defines `flake.meta.defaults` for default program names.
+- `modules/topology.nix` defines `flake.meta.topology` for shared host LAN addresses (including `pallas` and external `homeassistant`), the OPNsense gateway, the k3s API VIP, identity provider endpoints, and media storage paths.
 
-Flake-parts aspects capture `config.flake.meta.topology` in an outer `let`, before an inner OS or Home Manager module introduces its own `config`. Plain host modules use `self.meta.topology`. No host evaluates another host's `nixosConfigurations` to discover these values.
+Aspects capture `config.flake.meta.topology` in an outer `let` before an inner OS or Home Manager module binds its own `config`. Plain host modules read `self.meta.topology`. No host evaluates another host's `nixosConfigurations` to read shared facts.
 
 ### Cross-host relationships (`modules/infrastructure/`)
 
-`media-storage.nix` owns the media export path and client mount point, and defines both sides of the NFS relationship:
+`media-storage.nix` owns the media export path and mount point and defines both sides of the NFS relationship:
 
-- `flake.modules.nixos.nas-nfs` — NAS LAN NFSv4 export and source-IP firewall access for k3s nodes, explicitly imported by `ceres`.
-- `flake.modules.nixos.media-storage` — client mount, explicitly imported by `europa`.
+- `flake.modules.nixos.nas-nfs`: NAS LAN NFSv4 exports and source-IP firewall rules for k3s nodes, imported by `ceres`.
+- `flake.modules.nixos.media-storage`: client NFSv4.2 mount, imported by `europa`.
 
-Both aspects consume the shared address inventory. The Arr media directory, dashboard disk widget, and NAS backup exclusion also consume the relationship's paths. Defining inventory data does not activate either aspect.
+`media-monitoring.nix` owns the direct media liveness probes (`flake.modules.nixos.media-probes`, imported by `gatus` on `callisto`), targeting Cilium's `gateway/internal` VIP (`10.10.2.20`). Public auth and certificate checks remain separate. Gatus uses `mkBefore` and `mkAfter` around these endpoints to preserve display order.
 
-`media-monitoring.nix` owns the private list of direct media liveness probes (`flake.modules.nixos.media-probes`, imported by the controller's `gatus` aspect), targeting Cilium's `gateway/internal` VIP (`10.10.2.20`). Public authentication/certificate checks remain separate. Gatus uses `mkBefore` and `mkAfter` around the relationship's endpoints to preserve the existing display order; importing `media-probes` alone does not enable Gatus.
-
-Keep repeated cross-host facts in the inventory and co-locate the two sides of a relationship where useful. Interface names, prefix lengths, hardware configuration, and application policy stay local. `homeassistant` is an external HAOS guest endpoint in the inventory, not another flake-managed host; its guest network configuration is not managed by the inventory.
+Keep repeated cross-host facts in `topology.nix` and co-locate both sides of a relationship when helpful. Keep interface names, prefix lengths, hardware configuration, and application policy host-local.
 
 ### Class-specific aspects (`modules/nixos/` and `modules/darwin/`)
 
-Each file under these directories contributes an aspect, e.g. `flake.modules.nixos.graphical` or `flake.modules.darwin.brew`. Hosts opt in by importing the aspects they need.
+Each file contributes one or more aspects under `flake.modules.nixos.*` or `flake.modules.darwin.*`. Hosts import the aspects they need.
 
-The NixOS `graphical` umbrella provides the common graphical environment without choosing a compositor or greeter. `home-desktop` explicitly imports `niri-desktop` for Niri, Noctalia, and the Noctalia greeter. Generic Wayland environment settings stay in `wayland`; NVIDIA settings stay in `nvidia`. Personal display scaling and the workstation DRM workaround stay in `hosts/home-desktop/default.nix`.
-
-The graphical umbrellas also import `modules/ai.nix`, which installs OMP, prime-agent, and Albedo on NixOS and Darwin. Albedo uses its own pinned upstream flake and nixpkgs, including the daemon and web client.
+- The NixOS `graphical` umbrella supplies the shared graphical environment without choosing a compositor. `home-desktop` imports `niri-desktop` for Niri, Noctalia, and its greeter. Generic Wayland variables stay in `wayland`, NVIDIA settings stay in `nvidia`, and display scaling and DRM workarounds stay in `hosts/home-desktop/default.nix`.
+- Both graphical umbrellas import `modules/ai.nix`, which installs `omp`, `prime-agent`, and `albedo`.
+- All five homelab servers import `server`, `metrics-agent`, `auto-upgrade`, `albedo-ops`, and `mail`, plus their role-specific k3s and host aspects (`controller/`, `ganymede/`, `io/`, `media-server/`, `nas/`).
+- `modules/darwin/codesign.nix` provides stable ad-hoc/certificate code signing for macOS binaries that need persistent TCC permissions across Nix updates.
 
 ### Host-local hardware and guests
 
-`hosts/ceres/default.nix` owns its stable ZFS host ID, existing pool import, and bootloader/EFI choices. The `nas-zfs` aspect supplies ZFS support and scrub/trim maintenance, not those machine-specific values.
+`hosts/ceres/default.nix` owns its ZFS `hostId`, existing `data-pool` import, and bootloader choices; `nas-zfs` only provides ZFS support and scrub/trim maintenance.
 
-The controller imports the reusable `libvirt` aspect plus the plain host module `hosts/callisto/haos.nix`. The latter owns the guest's USB passthrough policy, shutdown behavior, and domain-definition service next to `haos.xml`. The XML remains the source of the persistent domain definition; a switch does not intentionally restart the running guest.
+`callisto` imports generic `libvirt` plus `hosts/callisto/haos.nix`, which owns USB passthrough blacklisting, shutdown behavior, and the `haos-domain` service backed by `hosts/callisto/haos.xml`.
+
+`ganymede` imports `pallas-vm`, which runs the persistent `albedo` microVM (`10.10.1.16`) bridged onto `br0`, plus `gpu-metrics` and `ocsd-thermal-bridge` for its Tesla P100.
 
 ### Home Manager aspects (`modules/home/`)
 
-Files under `modules/home/_internal/` expose Home Manager aspects (`flake.modules.homeManager.<name>`). Because import-tree skips this directory, `modules/home/default.nix` explicitly imports their definitions, then separately selects the common aspects for `flake.modules.homeManager.default`. Registration and activation are distinct: for example, `neovim-full` is registered there but selected by the graphical hosts' `user.nix` files.
+Files under `modules/home/_internal/` expose Home Manager aspects (`flake.modules.homeManager.<name>`). Because `import-tree` skips this directory, `modules/home/default.nix` imports their definitions explicitly and selects the common set for `flake.modules.homeManager.default`. Optional aspects such as `neovim-full` and `org-notes-sync` are selected in each graphical host's `user.nix`.
 
-### Shared modules (`modules/shared/`)
+Home Manager is only enabled on graphical hosts (`modules/home-manager.nix`, imported by the `graphical` umbrellas with `useGlobalPkgs = true` and `useUserPackages = true`). Server hosts have no Home Manager. All hosts get wrapped CLI tools (`modules/wrapped/`) via `modules/base.nix`; `server` adds minimal editors and wrapped `direnv`.
 
-`modules/shared/default.nix` defines `flake.modules.generic.shared`, which `modules/hosts.nix` applies to every host; it dispatches to base, nixpkgs, and variables aspects based on `_class`. OS user accounts are aspects in `modules/users/` (`flake.modules.nixos.rdatar`, `flake.modules.darwin.rohandatar`) that hosts import explicitly.
+Per-user configs live in `modules/home/_{username}/` as plain Home Manager modules, exposed by `modules/home/users.nix` as `flake.modules.homeManager.rdatar` and `flake.modules.homeManager.rohandatar`.
 
-## Home Manager Integration
+### Shared modules (`modules/shared/` and `modules/users/`)
 
-Home Manager is a graphical-host concern. `modules/home-manager.nix` defines `flake.modules.{nixos,darwin}.home-manager`, which the `graphical` umbrellas import (`useGlobalPkgs = true`, `useUserPackages = true`, shared modules include `flake.modules.homeManager.default`). Server hosts have **no Home Manager**. All hosts receive common wrapped tools through the shared `base` aspects; the `server` aspect adds server administration tools, minimal Neovim, and wrapped direnv.
+`modules/shared/default.nix` defines `flake.modules.generic.shared`, which dispatches to `base`, `nixpkgs`, and `variables` based on `_class`. OS user accounts live in `modules/users/` (`rdatar`, `rohandatar`, `pallas-access`) and are imported explicitly by hosts.
 
-Per-user configs live in `modules/home/_{username}/` — the underscore prefix keeps import-tree from importing them, so the files inside are plain HM modules. `modules/home/users.nix` exposes each directory as an aspect (`flake.modules.homeManager.rdatar`, `flake.modules.homeManager.rohandatar`), and each graphical host's `user.nix` attaches it:
+## Secrets
 
-```nix
-home-manager.users.rdatar = {
-  imports = [
-    self.modules.homeManager.rdatar
-    self.modules.homeManager.neovim-full
-  ];
-};
-```
+Secrets are encrypted with Ragenix in `secrets/` with recipient keys declared in `secrets/secrets.nix`. Never commit plaintext secrets.
 
-## System Aspects
+## Key files
 
-Features are enabled by importing aspects — there are no enable flags. For example, a graphical NixOS host imports `self.modules.nixos.graphical`, which in turn imports `self.modules.nixos.wayland`, `self.modules.nixos.fonts`, `self.modules.nixos.home-manager`, etc. Graphical-only behavior lives in aspects only the graphical umbrella imports.
-
-## Secret Management
-
-Secrets are managed with [Ragenix](https://github.com/yaxitech/ragenix) and stored in `secrets/`. Never commit plaintext secrets.
-
-## Package Management
-
-Packages are defined directly in the aspect files that need them:
-
-- System packages in `modules/nixos/*.nix` or `modules/darwin/*.nix`
-- Home packages in `modules/home/_internal/*.nix`
-- Host-specific packages in `hosts/{name}/default.nix`
-- User-specific packages in `modules/home/_{username}/packages.nix`
-
-## Homebrew Integration (macOS)
-
-macOS hosts use the `brew` aspect (`self.modules.darwin.brew`) to manage Homebrew packages and casks.
-
-## Hardware Optimization
-
-Hardware-specific aspects are under `modules/nixos/`:
-
-- `intel-cpu.nix` / `intel-gpu.nix` / `nvidia.nix`
-- `bluetooth.nix` / `sound.nix`
-- `emulation.nix` / `printing.nix`
-
-## Key Files
-
-- `flake.nix` — main entry point
-- `modules/hosts.nix` — host definitions and `easy-hosts` wiring
-- `modules/flake/` — flake-parts plumbing (formatter, args, packages)
-- `modules/meta.nix` — flake-level options
-- `modules/nixos/` — NixOS aspects
-- `modules/darwin/` — macOS aspects
-- `modules/home/` — Home Manager aspects, including per-user configs in `_{username}/`
-- `modules/shared/` — class-agnostic shared modules
-- `hosts/{hostname}/` — per-host configuration
-- `secrets/` — ragenix-encrypted secrets
+- `flake.nix`: flake inputs and entry point.
+- `Justfile`: build, switch, update, and formatting recipes.
+- `modules/hosts.nix`: host declarations and `easy-hosts` configuration.
+- `modules/flake/`: `flake-parts` configuration (`args`, `formatter`, `modules`, `wrappers`).
+- `modules/meta.nix` and `modules/topology.nix`: flake-level metadata and LAN inventory.
+- `modules/nixos/`: NixOS aspects.
+- `modules/darwin/`: macOS aspects.
+- `modules/home/`: Home Manager aspects and per-user modules.
+- `modules/wrapped/`: wrapped packages via `nix-wrapper-modules`.
+- `modules/shared/`: class-agnostic shared dispatch.
+- `hosts/{hostname}/`: per-host configuration.
+- `secrets/`: Ragenix-encrypted secrets.

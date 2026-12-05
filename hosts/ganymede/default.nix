@@ -9,7 +9,7 @@ let
   topology = self.meta.topology;
   nvidia-smi = lib.getExe' config.hardware.nvidia.package "nvidia-smi";
   # The P440ar in HBA mode exposes all three physical disks through SAT.
-  # Stable by-id paths avoid probing the node’s attached iSCSI PVC devices.
+  # Stable by-id paths avoid probing attached iSCSI PVC devices.
   smartDevices = [
     "/dev/disk/by-id/ata-Fanxiang_S101_128GB_26081394635000016"
     "/dev/disk/by-id/ata-MB1000GCEEK_WCAW31VHVAE2"
@@ -99,13 +99,8 @@ in
   };
   environment.systemPackages = [ pkgs.nvtopPackages.nvidia ];
 
-  # Cap the P100 at 140 W (benchmark envelope: llm-bench phase-a-3 requires <= 145 W). The passive card + printed duct cannot dissipate the
-  # full 250 W board power at Gen9 baseline fans: llm-bench phase-a-1 (2026-11-23)
-  # hit 78 °C with driver SW thermal slowdown (clock reason 0x20) in under three
-  # minutes, because iLO 4 cannot read a non-HPE GPU's temperature. The OCSD bridge
-  # (ocsd-thermal-bridge) now feeds it to iLO; 140 W + bridge passed phase-a-4. 160 W matches the Pascal llama.cpp community benchmark level and
-  # decode is memory-bound, so the tokens/s cost is modest. Raise or remove only
-  # after sustained cooling validation.
+  # Cap the passive P100 at 140 W (full 250 W board power triggers thermal throttling
+  # in the ML350 Gen9 chassis). Paired with ocsd-thermal-bridge for iLO fan control.
   systemd.services.nvidia-power-cap = {
     description = "Tesla P100 power cap (140 W)";
     wantedBy = [ "multi-user.target" ];
@@ -120,11 +115,6 @@ in
       ${nvidia-smi} -pm 1
       ${nvidia-smi} -pl 140
     '';
-  };
-
-  environment.variables = {
-    FLAKE = "/home/rdatar/nix";
-    NH_FLAKE = "/home/rdatar/nix";
   };
 
   # Keep the microVM's LAN bridge L2-only for transit frames, as on callisto:
@@ -169,6 +159,5 @@ in
     '';
   };
 
-  time.timeZone = "America/Chicago";
   system.stateVersion = "25.11";
 }

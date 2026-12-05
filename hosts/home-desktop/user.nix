@@ -17,9 +17,5 @@
       scheduleOffsetMinutes = 5;
     };
 
-    programs = {
-      bat.enable = true;
-      carapace.enable = true;
-    };
   };
 }

@@ -5,7 +5,7 @@ in
 {
   # Who watches callisto? A second, tiny Gatus lives here and watches only
   # the things the main Gatus cannot report on: itself and its host. Loopback
-  # only — it has no UI worth exposing, it exists to send mail. Port 8181 because
+  # only; it has no UI worth exposing and exists to send alerts. Port 8181 avoids
   # homepage owns 8082.
   #
   # Accepted failure mode: if europa and callisto die together nobody

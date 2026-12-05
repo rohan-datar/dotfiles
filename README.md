@@ -1,35 +1,25 @@
-# Rohan's Nix Configuration
+# Rohan's Nix configuration
 
-This repository contains a comprehensive Nix configuration for managing both NixOS (Linux) and nix-darwin (macOS) systems using the modern flake-parts framework. The configuration is designed to be modular, maintainable, and easily extendable.
+NixOS and nix-darwin flake managing seven hosts (two workstations and five homelab servers) with `flake-parts`, `easy-hosts`, `home-manager`, and `nix-wrapper-modules`.
 
-## Overview
+## Hosts
 
-This configuration uses:
+| Host | OS | Arch | Role |
+| --- | --- | --- | --- |
+| `home-desktop` | NixOS | `x86_64-linux` | Workstation (Niri, Noctalia, NVIDIA) |
+| `Rohans-MacBook` | nix-darwin | `aarch64-darwin` | MacBook (OmniWM, Homebrew) |
+| `io` | NixOS | `x86_64-linux` | k3s bootstrap control plane, etcd backups |
+| `ceres` | NixOS | `x86_64-linux` | ZFS NAS, SMB/NFS/iSCSI, k3s control plane (tainted) |
+| `callisto` | NixOS | `x86_64-linux` | Home Assistant VM (`haos`), Gatus, speedtest, k3s control plane |
+| `europa` | NixOS | `x86_64-linux` | k3s worker, Warpgate recovery bastion, callisto watchdog |
+| `ganymede` | NixOS | `x86_64-linux` | k3s GPU worker (Tesla P100), `pallas` microVM, OneDev/NAS backups |
 
-- [Nix Flakes](https://nixos.wiki/wiki/Flakes) for reproducible builds and dependencies
-- [flake-parts](https://github.com/hercules-ci/flake-parts) for a modular flake structure
-- [Home Manager](https://github.com/nix-community/home-manager) for user environment configuration
-- [nix-darwin](https://github.com/LnL7/nix-darwin) for macOS system configuration
-- [easy-hosts](https://github.com/tgirlcloud/easy-hosts) for simplified host management
+## Layout
 
-## System Structure
-
-The configuration is organized into several key directories:
-
-- `flake.nix`: Entry point for the Nix flake
-- `hosts/`: Host-specific configurations
-  - `home-desktop/`: NixOS desktop configuration
-  - `macbook/`: Darwin (macOS) configuration
-- `home/`: Home Manager user configurations
-  - `rdatar/`: Linux user configuration
-  - `rohandatar/`: macOS user configuration
-- `modules/`: Shared configuration modules
-  - `darwin/`: Darwin-specific modules
-  - `flake/`: Flake-related modules
-  - `global/`: Some global modules and helpers
-  - `home/`: Home Manager modules
-  - `nixos/`: NixOS-specific modules
-  - `shared/`: Modules shared across all systems
-- `secrets/`: Encrypted secrets using Agenix
-
-This takes heavy inspiration from [isabelroses' dotfiles](https://github.com/isabelroses/dotfiles)
+- `flake.nix`: flake inputs and `flake-parts` entry point.
+- `Justfile`: common workflows (`just fmt`, `just check`, `just rebuild`, `just switch`, `just update`, `just clean`, `just iso`).
+- `hosts/`: per-host configuration, disks, and hardware modules.
+- `modules/`: auto-discovered `flake-parts` modules organized as `flake.modules.<class>.<name>` aspects. Underscore-prefixed directories (`_internal/`, `_rdatar/`, `_rohandatar/`) are imported explicitly.
+- `modules/wrapped/`: standalone wrapped tools (`fish`, `git`, `tmux`, `ghostty`, `niri`, `noctalia`, `direnv`, `starship`, `fzf`, `eza`).
+- `secrets/`: Ragenix-encrypted `.age` files.
+- `docs/ARCHITECTURE.md`: detailed module and aspect architecture.

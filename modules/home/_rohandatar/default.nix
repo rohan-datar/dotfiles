@@ -1,6 +1,6 @@
 {
   imports = [
-    # Trying out OmniWM; paneru.nix and aerospace.nix are kept on disk for easy revert.
+    # Using OmniWM; paneru.nix stays on disk as a fallback.
     ./omniwm.nix
   ];
 

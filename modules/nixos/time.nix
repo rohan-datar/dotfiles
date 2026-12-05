@@ -13,6 +13,7 @@
     ];
 
     config = {
+      time.timeZone = lib.mkDefault "America/Chicago";
       services.timesyncd.enable = false;
       services.chrony.enable = true;
     };

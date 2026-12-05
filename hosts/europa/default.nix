@@ -73,11 +73,6 @@ in
     };
   };
 
-  environment.variables = {
-    FLAKE = "/home/rdatar/nix";
-    NH_FLAKE = "/home/rdatar/nix";
-  };
-
   system.autoUpgrade.dates = "*-*-* 03:30";
 
   boot.kernelModules = [ "btusb" ];
@@ -113,8 +108,6 @@ in
       iptables -I nixos-fw 1 -i enp1s0 -s ${topology.gatewayAddress}/32 -d ${topology.hosts.europa.lanAddress}/32 -p tcp --dport 8888 -j nixos-fw-accept
     '';
   };
-
-  time.timeZone = "America/Chicago";
 
   system.stateVersion = "25.11";
 }

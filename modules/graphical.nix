@@ -12,10 +12,8 @@ let
           inherit (pkgs)
             firefox
             fastfetch
-            # obsidian
             discord
             aoc-cli
-            direnv
             pandoc
             wireguard-ui
             fluxcd
