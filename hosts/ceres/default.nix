@@ -1,5 +1,6 @@
 { self, lib, ... }:
 let
+  arcMax = 16 * 1024 * 1024 * 1024; # 16 GiB
   topology = self.meta.topology;
 in
 {
@@ -40,17 +41,21 @@ in
   users.groups.rdatar.gid = 3001;
 
   services.k3s = {
-    extraFlags = lib.mkAfter [ "--node-taint=node-role.kubernetes.io/control-plane=:NoSchedule" ];
+    # PreferNoSchedule (owner, 2026-12-05, after the 32 GiB upgrade): apps normally land on
+    # the workers, but ceres can take pods when they have no room (e.g. a worker is down).
+    # k3s applies --node-taint only at first registration: change the live taint with kubectl.
+    extraFlags = lib.mkAfter [ "--node-taint=node-role.kubernetes.io/control-plane=:PreferNoSchedule" ];
     extraKubeletConfig = {
-      # 8 GiB ZFS ARC + native NAS services/OCR and host overhead. Leave
-      # headroom for etcd/apiserver and node DaemonSets (the taint is not a cap).
+      # 32 GiB: 16 GiB ZFS ARC + ~2 GiB NAS services (Samba, NFS, LIO, exporters) are the
+      # system share; k3s server (etcd + apiserver, ~2.3 GiB observed) is the kube share.
+      # Leaves ~10 GiB allocatable for pods.
       systemReserved = {
         cpu = "1000m";
-        memory = "11Gi";
+        memory = "18Gi";
       };
       kubeReserved = {
         cpu = "500m";
-        memory = "2Gi";
+        memory = "3Gi";
       };
     };
   };
@@ -87,7 +92,20 @@ in
     ];
   };
 
-  boot.kernelParams = [ "zfs.zfs_arc_max=8589934592" ]; # 8 GiB
+  # ZFS ARC cap: 16 GiB of 32 (was 8 GiB of 16). The kernel parameter covers boot; the unit
+  # below applies a changed value live on switch, without a reboot.
+  boot.kernelParams = [ "zfs.zfs_arc_max=${toString arcMax}" ];
+  systemd.services.zfs-arc-max = {
+    description = "Apply the ZFS ARC cap (zfs_arc_max) at runtime";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "zfs-import.target" ];
+    restartTriggers = [ (toString arcMax) ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    script = "echo ${toString arcMax} > /sys/module/zfs/parameters/zfs_arc_max";
+  };
   boot.loader.systemd-boot.enable = lib.mkDefault true;
   boot.loader.efi.canTouchEfiVariables = true;
 
