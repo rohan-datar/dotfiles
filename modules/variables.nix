@@ -1,7 +1,10 @@
-{ lib, ... }:
+{ config, lib, ... }:
 let
+  inherit (config.flake.meta) defaults;
+
   mkVariables = flakeDir: {
     environment.variables = {
+      EDITOR = defaults.editor;
       SYSTEMD_PAGERSECURE = "true";
       FLAKE = lib.mkDefault flakeDir;
       NH_FLAKE = lib.mkDefault flakeDir;

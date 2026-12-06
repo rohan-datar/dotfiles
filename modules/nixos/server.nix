@@ -18,8 +18,6 @@
 
       services.fail2ban.enable = true;
 
-      environment.variables.EDITOR = "nvim";
-
       # Mitigate systemd-ssh-generator local socket exposure.
       # https://www.openwall.com/lists/oss-security/2025/12/28/4
       systemd.generators.systemd-ssh-generator = "/dev/null";
