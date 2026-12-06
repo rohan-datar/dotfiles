@@ -308,7 +308,12 @@ in
 {
   # Persistent albedo harness (ADR 0012): a microVM on ganymede bridged onto the LAN.
   flake.modules.nixos.pallas-vm =
-    { config, pkgs, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
     {
       imports = [ inputs.microvm.nixosModules.host ];
 
@@ -321,6 +326,17 @@ in
         config = guest;
       };
       microvm.autostart = [ name ];
+
+      # The guest mounts this host's /nix/store (virtiofs) as the lower layer of an
+      # overlay. Overlayfs does not support the lower layer changing underneath it, and
+      # a full `nix store optimise` replaces existing files with hard links: on
+      # 2026-12-06 the 04:00 run left every guest store lookup returning ESTALE (sshd
+      # reset all connections) until microvm@pallas was restarted. Deduplicate only
+      # new paths as they are added; existing store files are never replaced.
+      # Don't run `nix store optimise` (or `just clean`, which passes --optimise) here
+      # while pallas is running.
+      nix.optimise.automatic = lib.mkForce false;
+      nix.settings.auto-optimise-store = true;
 
       # Host scripted networking does not manage the tap microvm.nix creates; enslave it
       # to br0 once the tap exists (the VM itself sits directly on the LAN).
