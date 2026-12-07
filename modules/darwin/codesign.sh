@@ -199,7 +199,7 @@ sign_program() {
   local stamp=$dest.source
   src=$(readlink -f "$src")
   if [[ -x $dest && -f $stamp && $(cat "$stamp") == "$src" &&
-  $(codesign -dvv "$dest" 2>&1) == *"Authority=$identity"* ]]; then
+    $(codesign -dvv "$dest" 2>&1) == *"Authority=$identity"* ]]; then
     return 0
   fi
   mkdir -p "$(dirname "$dest")"

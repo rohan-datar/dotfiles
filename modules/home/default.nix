@@ -13,7 +13,6 @@
     ./_internal/coding-agent.nix
     ./_internal/ssh.nix
     ./_internal/neovim-full.nix
-    ./_internal/zed.nix
     ./_internal/kubernetes.nix
   ];
 
@@ -30,7 +29,6 @@
       self.modules.homeManager.nix-index
       self.modules.homeManager.coding-agent
       self.modules.homeManager.ssh
-      self.modules.homeManager.zed
       self.modules.homeManager.kubernetes
     ];
   };
