@@ -6,7 +6,7 @@ let
       environment.systemPackages = builtins.attrValues {
         inherit (inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system})
           omp
-          prime-agent
+          antigravity-hub
           ;
         inherit (inputs.albedo.packages.${pkgs.stdenv.hostPlatform.system}) albedo;
       };
