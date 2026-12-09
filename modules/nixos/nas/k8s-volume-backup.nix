@@ -81,7 +81,7 @@ _: {
       services.restic.backups = {
         k8s-volumes-ganymede =
           job "k8s-volumes-ganymede" "sftp:restic-nas@10.10.1.15:/srv/restic-nas/ceres-k8s"
-            "ssh -i ${keyDir}/id_ed25519 -o StrictHostKeyChecking=accept-new restic-nas@10.10.1.15 -s sftp"
+            "ssh -i ${keyDir}/id_mldsa44_ed25519 -o StrictHostKeyChecking=accept-new restic-nas@10.10.1.15 -s sftp"
             "01:00"
             [
               "--keep-daily 14"

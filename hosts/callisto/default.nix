@@ -23,6 +23,8 @@ in
   # Host-local SSH access. Keep these keys out of the shared root key list.
   users.users.rdatar.openssh.authorizedKeys.keys = [
     # Termix
+    # ECDSA P-384 (Termix's ssh2 has no ML-DSA). The ed25519 key goes once Termix uses this one.
+    "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBNVHRaMomipuRXI0DTtRI3/k7iRXCSv9mK7RtL4CKnshjy6GVfIW0i4lJIofpDMreqks0M66v00MNdqntD7YXTsIJS3xx6jbiWv0n6rHguBeVUg/y8TyuTkYlKObB3fOAw== callisto-termix"
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGYyMqsBczs9uKkrrEli7ex/RinG0qMJqrYJO1de64S9 callisto-termix"
 
     # Warpgate

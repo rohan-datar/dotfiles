@@ -27,6 +27,8 @@ in
 
   # Termix: add only this host's public key here, not the private key.
   users.users.rdatar.openssh.authorizedKeys.keys = [
+    # ECDSA P-384 (Termix's ssh2 has no ML-DSA). The ed25519 key goes once Termix uses this one.
+    "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBD8r1TZUPAqj0vRDR6hzr5EDVnxLhu/6lTqgVFDQ3lrAs+i3Tdei3+VMMSCVfVHFtaR0rUecoPZ1gXkcA2BrAexf7/wLxBOge32KUIe9+KgYM6EMhMZW8IQfLD66FVAtnQ== europa-termix"
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGRiVyvaYnCdl0vptlAYqvaf4+0M4HAVfOB7W6GCZROn termix"
   ];
 
