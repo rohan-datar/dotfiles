@@ -22,9 +22,8 @@ in
   # Host-local SSH access. Keep these keys out of the shared root key list.
   users.users.rdatar.openssh.authorizedKeys.keys = [
     # Termix
-    # ECDSA P-384 (Termix's ssh2 has no ML-DSA). The ed25519 key goes once Termix uses this one.
+    # ECDSA P-384: Termix's ssh2 has no ML-DSA.
     "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBH5NfD2Iqlzlntu0jJ35JLMMZ6FFJEWGHfZSGyk+hMzDN1rr64Atq6914UK+UnQqL2USRtoRBXOzFlQkD5rkMa/VZ6dTpZ4yQbIfAZ9om1B6NR1SfbgglkIOKpHPFxcUtw== io-termix"
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICq10Ke+doDqkkH13k0d1Fgp2EoDGlkhJtVf5B4ffVb6 termix"
   ];
 
   boot.loader.systemd-boot.enable = true;

@@ -44,7 +44,6 @@ in
         openssh.authorizedKeys.keys = [
           # ECDSA P-384: democratic-csi connects with node ssh2, which has no ML-DSA.
           "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBPFDrLo7EJxFdWVzc7CjrQhmbRv/TZ2Z4SL76vnG6V3EPzKoxd3zd6jfGqky4BXbj+HyK1ZVCcO0/aDWeZF5bY67n8705LvdRg618Y5r/eMmWxOw+8AeJXondRP+rMtPdQ== democratic-csi@k3s"
-          "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBxehx5VXPl/ScLwXpH4cLyxhCt2Dzna9LoQyx+JYcUy democratic-csi@k3s"
         ];
       };
       security.sudo.extraRules = [
