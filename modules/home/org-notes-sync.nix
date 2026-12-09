@@ -102,6 +102,19 @@ _: {
         ${pkgs.coreutils}/bin/touch ${lib.escapeShellArg initializedMarker}
       '';
 
+      # launchd never rotates StandardOutPath/StandardErrorPath (the sync log reached 325 MB), so
+      # the Mac's agents run through this: keep two previous logs of at most 5 MiB each.
+      withLog =
+        name: program:
+        pkgs.writeShellScript "${name}-logged" ''
+          log=${lib.escapeShellArg logDirectory}/${name}.log
+          if [[ -f "$log" ]] && (( $(${pkgs.coreutils}/bin/stat -c %s "$log") > 5 * 1024 * 1024 )); then
+            ${pkgs.coreutils}/bin/mv -f "$log.1" "$log.2" 2>/dev/null || true
+            ${pkgs.coreutils}/bin/mv -f "$log" "$log.1"
+          fi
+          exec ${program} >>"$log" 2>&1
+        '';
+
       gitSnapshot = pkgs.writeShellScriptBin "org-notes-git-snapshot" ''
         set -euo pipefail
         notes_dir=${lib.escapeShellArg cfg.notesDirectory}
@@ -110,13 +123,20 @@ _: {
           exit 1
         fi
         cd "$notes_dir"
-        ${pkgs.git}/bin/git add -A
-        if ${pkgs.git}/bin/git diff --cached --quiet; then
+        # Plain pkgs.git doesn't see the identity baked into the wrapped git on PATH, so pass it.
+        git() {
+          ${pkgs.git}/bin/git \
+            -c user.name=${lib.escapeShellArg cfg.gitSnapshotAuthor.name} \
+            -c user.email=${lib.escapeShellArg cfg.gitSnapshotAuthor.email} \
+            "$@"
+        }
+        git add -A
+        if git diff --cached --quiet; then
           exit 0
         fi
-        ${pkgs.git}/bin/git commit -m \
+        git commit -m \
           "Automatic Org snapshot $(${pkgs.coreutils}/bin/date '+%Y-%m-%d %H:%M:%S %Z')"
-        ${pkgs.git}/bin/git push origin HEAD:main
+        git push origin HEAD:main
       '';
     in
     {
@@ -164,6 +184,19 @@ _: {
         };
 
         enableGitSnapshots = mkEnableOption "Mac-only Git snapshots and pushes";
+
+        gitSnapshotAuthor = {
+          name = mkOption {
+            type = types.str;
+            default = "Rohan Datar";
+            description = "Author and committer name for automatic snapshots.";
+          };
+          email = mkOption {
+            type = types.str;
+            default = "me@rohandatar.com";
+            description = "Author and committer email for automatic snapshots.";
+          };
+        };
       };
 
       config = mkIf cfg.enable (mkMerge [
@@ -263,13 +296,11 @@ _: {
             enable = true;
             domain = "user";
             config = {
-              ProgramArguments = [ "${sync}/bin/org-notes-sync" ];
+              ProgramArguments = [ "${withLog "org-notes-sync" "${sync}/bin/org-notes-sync"}" ];
               RunAtLoad = true;
               StartCalendarInterval = map (minute: { Minute = minute; }) syncMinutes;
               ProcessType = "Background";
               Nice = 5;
-              StandardOutPath = "${logDirectory}/org-notes-sync.log";
-              StandardErrorPath = "${logDirectory}/org-notes-sync.error.log";
             };
           };
         })
@@ -279,7 +310,9 @@ _: {
             enable = true;
             domain = "user";
             config = {
-              ProgramArguments = [ "${gitSnapshot}/bin/org-notes-git-snapshot" ];
+              ProgramArguments = [
+                "${withLog "org-notes-git-snapshot" "${gitSnapshot}/bin/org-notes-git-snapshot"}"
+              ];
               StartCalendarInterval =
                 map
                   (hour: {
@@ -296,8 +329,6 @@ _: {
                   ];
               ProcessType = "Background";
               Nice = 10;
-              StandardOutPath = "${logDirectory}/org-notes-git-snapshot.log";
-              StandardErrorPath = "${logDirectory}/org-notes-git-snapshot.error.log";
             };
           };
         })
