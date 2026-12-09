@@ -136,8 +136,11 @@ _: {
 
         sshKeyFile = mkOption {
           type = types.str;
-          default = "${config.home.homeDirectory}/.ssh/id_ed25519";
-          description = "Machine-specific private key used for the Storage Box subaccount.";
+          default = "${config.home.homeDirectory}/.ssh/org-storage-box";
+          description = ''
+            Machine-specific private key used for the Storage Box subaccount. RSA-4096: the
+            Storage Box's OpenSSH 9.6 has no ML-DSA, and 256-bit curve keys are the ones in doubt.
+          '';
         };
 
         storageBoxUser = mkOption {
@@ -182,13 +185,12 @@ _: {
           xdg.configFile."rclone/org-notes.conf".text = ''
             [org-storage-box]
             type = sftp
-            host = ${cfg.storageBoxUser}.your-storagebox.de
-            user = ${cfg.storageBoxUser}
-            port = 23
-            key_file = ${cfg.sshKeyFile}
-            known_hosts_file = ${knownHosts}
+            # OpenSSH instead of rclone's built-in Go SSH, which can't do hybrid post-quantum key
+            # exchange; the Storage Box's OpenSSH 9.6 offers sntrup761x25519. OpenSSH checks the
+            # pinned host key, so rclone's own host-key check is off.
+            ssh = ${pkgs.openssh}/bin/ssh -p 23 -i ${cfg.sshKeyFile} -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=${knownHosts} -o HostKeyAlgorithms=ssh-ed25519 -o KexAlgorithms=mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com ${cfg.storageBoxUser}@${cfg.storageBoxUser}.your-storagebox.de
+            known_hosts_file = none
             shell_type = unix
-            host_key_algorithms = ssh-ed25519
             md5sum_command = md5sum
             sha1sum_command = sha1sum
             connections = 3
