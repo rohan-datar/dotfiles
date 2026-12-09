@@ -38,6 +38,7 @@ let
         inputs.microvm.nixosModules.microvm
         inputs.home-manager.nixosModules.home-manager
         self.modules.nixos.rdatar # owner account + SSH keys (owner-approved, 2026-11-22)
+        self.modules.generic.ssh-known-hosts
       ];
 
       microvm = {

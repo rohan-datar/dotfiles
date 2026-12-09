@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 let
   topology = config.flake.meta.topology;
 
@@ -10,19 +10,31 @@ let
     "sntrup761x25519-sha512@openssh.com"
   ];
 
-  homelabHost = lanAddress: {
-    HostName = lanAddress;
-    User = "rdatar";
-    IdentityFile = [
-      "~/.ssh/id_mldsa44_ed25519"
-      "~/.ssh/id_ed25519"
-    ];
-    KexAlgorithms = pqKex;
-  };
+  homelabHost =
+    isDarwin: lanAddress:
+    {
+      HostName = lanAddress;
+      User = "rdatar";
+      IdentityFile = [
+        "~/.ssh/id_mldsa44_ed25519"
+        "~/.ssh/id_ed25519"
+      ];
+      KexAlgorithms = pqKex;
+      # Don't let ssh re-learn the classical host keys into ~/.ssh/known_hosts: the ML-DSA
+      # ones are pinned system-wide (modules/ssh-known-hosts.nix), and a known ed25519 key
+      # would make ssh prefer it again.
+      UpdateHostKeys = "no";
+    }
+    # Accept only the ML-DSA host key. Not on macOS: Apple's /usr/bin/ssh (10.5) reads this
+    # file too and rejects the algorithm name, which would break every ssh it runs.
+    // lib.optionalAttrs (!isDarwin) { HostKeyAlgorithms = [ "ssh-mldsa44-ed25519" ]; };
 in
 {
   flake.modules.homeManager.ssh =
     { lib, pkgs, ... }:
+    let
+      homelab = homelabHost pkgs.stdenv.hostPlatform.isDarwin;
+    in
     {
       programs.ssh = {
         enable = true;
@@ -35,12 +47,12 @@ in
             IdentityFile = "~/.ssh/id_rsa";
           };
 
-          "europa" = homelabHost topology.hosts.europa.lanAddress;
-          "homemedia" = homelabHost topology.hosts.europa.lanAddress;
-          "ceres" = homelabHost topology.hosts.ceres.lanAddress;
-          "callisto" = homelabHost topology.hosts.callisto.lanAddress;
-          "io" = homelabHost topology.hosts.io.lanAddress;
-          "ganymede" = homelabHost topology.hosts.ganymede.lanAddress;
+          "europa" = homelab topology.hosts.europa.lanAddress;
+          "homemedia" = homelab topology.hosts.europa.lanAddress;
+          "ceres" = homelab topology.hosts.ceres.lanAddress;
+          "callisto" = homelab topology.hosts.callisto.lanAddress;
+          "io" = homelab topology.hosts.io.lanAddress;
+          "ganymede" = homelab topology.hosts.ganymede.lanAddress;
 
           "github.com".KexAlgorithms = pqKex;
           # The Storage Box runs OpenSSH 9.6: sntrup761x25519 is its only hybrid.
