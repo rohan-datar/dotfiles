@@ -54,7 +54,15 @@ in
           "io" = homelab topology.hosts.io.lanAddress;
           "ganymede" = homelab topology.hosts.ganymede.lanAddress;
 
-          "github.com".KexAlgorithms = pqKex;
+          "github.com" = {
+            KexAlgorithms = pqKex;
+            # GitHub doesn't accept ML-DSA user keys yet; ECDSA P-384 is the stopgap. The
+            # ed25519 fallback goes once the P-384 key is registered on GitHub.
+            IdentityFile = [
+              "~/.ssh/id_ecdsa_p384"
+              "~/.ssh/id_ed25519"
+            ];
+          };
           # The Storage Box runs OpenSSH 9.6: sntrup761x25519 is its only hybrid.
           "*.your-storagebox.de".KexAlgorithms = pqKex;
 
