@@ -28,9 +28,8 @@ in
 
   # Termix: add only this host's public key here, not the private key.
   users.users.rdatar.openssh.authorizedKeys.keys = [
-    # ECDSA P-384 (Termix's ssh2 has no ML-DSA). The ed25519 key goes once Termix uses this one.
+    # ECDSA P-384: Termix's ssh2 has no ML-DSA.
     "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBNCIPM7qfkrxx26edD2Kz6qH5sPbbGCeCHkhVJz5Pm18asupKFCAI7uJfc3MqSOdUruOdGXbT/VsTyjuiY4qWUfUp+hDIrb0LCieNRSy/quJVY7ZyQiyHccPef++jiDEug== ceres-termix"
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILIg+/4BKXGCepaFElPicq5L0yfeuCoE7C4uZt2sTod7 ceres-termix"
   ];
 
   # Match the UID/GID rdatar had on TrueNAS so ownership of existing pool data
