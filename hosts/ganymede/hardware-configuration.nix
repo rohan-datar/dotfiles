@@ -5,6 +5,7 @@
   config,
   lib,
   modulesPath,
+  pkgs,
   ...
 }:
 {
@@ -12,6 +13,8 @@
     (modulesPath + "/installer/scan/not-detected.nix")
   ];
 
+  # TEMP for ARCTIC fan controller. Remove once the LTS moves to >7.2
+  boot.kernelPackages = pkgs.linuxPackages_latest;
   boot.initrd.availableKernelModules = [
     "xhci_pci"
     "ehci_pci"
