@@ -44,8 +44,6 @@ in
   };
   users.groups.rdatar.gid = 3001;
 
-  environment.systemPackages = [ pkgs.smartmontools ];
-
   services.k3s = {
     # PreferNoSchedule (owner, 2026-12-05, after the 32 GiB upgrade): apps normally land on
     # the workers, but ceres can take pods when they have no room (e.g. a worker is down).
