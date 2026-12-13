@@ -1,4 +1,9 @@
-{ self, lib, ... }:
+{
+  self,
+  lib,
+  pkgs,
+  ...
+}:
 let
   arcMax = 16 * 1024 * 1024 * 1024; # 16 GiB
   topology = self.meta.topology;
@@ -32,14 +37,14 @@ in
     "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBNCIPM7qfkrxx26edD2Kz6qH5sPbbGCeCHkhVJz5Pm18asupKFCAI7uJfc3MqSOdUruOdGXbT/VsTyjuiY4qWUfUp+hDIrb0LCieNRSy/quJVY7ZyQiyHccPef++jiDEug== ceres-termix"
   ];
 
-  # Match the UID/GID rdatar had on TrueNAS so ownership of existing pool data
-  # (written over SMB as uid/gid 3001) stays correct. Other hosts keep uid 1000.
   users.users.rdatar = {
     uid = 3001;
     group = "rdatar";
     extraGroups = [ "media" ];
   };
   users.groups.rdatar.gid = 3001;
+
+  environment.systemPackages = [ pkgs.smartmontools ];
 
   services.k3s = {
     # PreferNoSchedule (owner, 2026-12-05, after the 32 GiB upgrade): apps normally land on
@@ -70,7 +75,6 @@ in
     # Required by ZFS; arbitrary but must stay stable for this host.
     hostId = "9796c885";
     interfaces = {
-      # LAN (2.5G), matches current NAS IP so Caddy/homepage upstreams don't change.
       enp2s0.ipv4.addresses = [
         {
           address = topology.hosts.ceres.lanAddress;
@@ -83,8 +87,6 @@ in
       interface = "enp2s0";
     };
     nameservers = [ topology.gatewayAddress ];
-    # SSH, plus the node (9100), zfs (9134) and smartctl (9633) exporters for
-    # the controller's Prometheus. LAN interface only.
     firewall.interfaces.enp2s0.allowedTCPPorts = [
       22
       9100
@@ -93,24 +95,18 @@ in
     ];
   };
 
-  # ZFS ARC cap: 16 GiB of 32 (was 8 GiB of 16). Takes effect at boot.
   boot.kernelParams = [ "zfs.zfs_arc_max=${toString arcMax}" ];
   boot.loader.systemd-boot.enable = lib.mkDefault true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # Import the existing TrueNAS pool. It is NOT a boot filesystem, so use extraPools.
   boot.zfs.extraPools = [ "data-pool" ];
-  # No ZFS root here; don't force-import at boot (also the 26.11 default).
   boot.zfs.forceImportRoot = false;
 
-  # Compressed RAM-backed swap: absorbs transient spikes (backups, OCR bursts)
-  # without swap-on-ZFS deadlocks. systemd-oomd handles real leaks above this.
   zramSwap = {
     enable = true;
     memoryPercent = 50;
   };
 
-  # etcd server: own upgrade window, apart from the other servers (see auto-upgrade.nix).
   system.autoUpgrade.dates = "*-*-* 05:00";
 
   system.stateVersion = "25.11";
