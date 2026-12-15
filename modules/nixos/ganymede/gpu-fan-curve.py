@@ -29,7 +29,7 @@ CURVE = ((40, 25.0), (55, 45.0), (65, 70.0), (72, 100.0))
 SMI_FAILURES = 10  # consecutive failed reads before giving up (restart + ntfy)
 HWMON_FAILURES = 5  # consecutive missing-controller loops before giving up
 STALL_LOOPS = 5  # consecutive stalled-RPM reads before giving up
-SLEW_DOWN = 1.0  # max duty % per second the curve may fall; rises are immediate
+SLEW_DOWN = 1.0  # max duty %/s the curve may fall; rises are immediate
 
 
 def notify(message):
@@ -56,7 +56,8 @@ def find_hwmon():
 
 def gpu_temperature():
     output = subprocess.check_output(
-        [NVIDIA_SMI, "--query-gpu=temperature.gpu", "--format=csv,noheader,nounits"],
+        [NVIDIA_SMI, "--query-gpu=temperature.gpu",
+         "--format=csv,noheader,nounits"],
         stderr=subprocess.DEVNULL, timeout=4).decode().strip()
     value = int(output.splitlines()[0])
     if not 0 <= value <= 127:
@@ -113,7 +114,7 @@ def main():
                 with open(os.path.join(hwmon, "pwm%d" % PORT), "w") as handle:
                     handle.write(str(round(duty * 255 / 100)))
             except OSError as error:
-                print("pwm write failed: %s" % error, file=sys.stderr, flush=True)
+                print("pwm write failed: %s" % error, file=sys.stderr)
             try:
                 with open(os.path.join(hwmon, "fan%d_input" % PORT)) as handle:
                     rpm = int(handle.read())
@@ -122,15 +123,16 @@ def main():
                 else:
                     stall_loops = 0
                 if stall_loops >= STALL_LOOPS:
-                    with open(os.path.join(hwmon, "pwm%d" % PORT), "w") as handle:
+                    path = os.path.join(hwmon, "pwm%d" % PORT)
+                    with open(path, "w") as handle:
                         handle.write("255")
-                    sys.exit("blower stalled at duty %.0f%% (rpm %d)" % (duty, rpm))
+                    sys.exit("blower stalled at duty %.0f%% rpm %d"
+                             % (duty, rpm))
             except (OSError, ValueError):
                 pass
         if started - last_log >= 60 or abs(duty - last_logged_duty) >= 5:
-            print("GPU %s, duty %.0f%%"
-                  % ("%d C" % temp if temp is not None else "no telemetry", duty),
-                  flush=True)
+            status = "%d C" % temp if temp is not None else "no telemetry"
+            print("GPU %s, duty %.0f%%" % (status, duty), flush=True)
             last_log, last_logged_duty = started, duty
         notify("WATCHDOG=1")
         time.sleep(max(0.0, LOOP - (time.monotonic() - started)))
