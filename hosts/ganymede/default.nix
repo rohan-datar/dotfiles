@@ -26,6 +26,7 @@ in
     self.modules.nixos.k3s-agent # heavy k3s worker node joined to io
     self.modules.nixos.metrics-agent # node_exporter (:9100) for Prometheus
     self.modules.nixos.gpu-metrics # P100 telemetry via node_exporter textfile (no hwmon/iLO visibility)
+    self.modules.nixos.gpu-fan-controller # P100 blower duty curve on the ARCTIC controller (port 10)
     self.modules.nixos.ocsd-thermal-bridge # P100 temperature -> iLO fan control via OCSD (27-PCI 3)
     self.modules.nixos.smart-alerts # SMART journal + email alerts
     self.modules.nixos.auto-upgrade # unattended upgrades
