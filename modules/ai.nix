@@ -9,6 +9,7 @@ let
           antigravity-hub
           ;
         inherit (inputs.albedo.packages.${pkgs.stdenv.hostPlatform.system}) albedo;
+        inherit (inputs.albedo.packages.${pkgs.stdenv.hostPlatform.system}) albedo-desktop;
       };
     };
 in
