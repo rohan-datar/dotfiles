@@ -22,6 +22,18 @@ _: {
       zfs = "${config.boot.zfs.package}/bin/zfs";
       clones = "data-pool/k8s/backup-clones";
       keyDir = "/mnt/data-pool/k8s/backup-keys"; # on the pool: moves with a chassis swap
+      # pallas's root disk (ADR 0017): a rebuildable NixOS image; its /home is its own volume.
+      # CDI fills upload volumes through a temporary "prime" claim and then rebinds the volume,
+      # so the zvol keeps the label of that claim, never "pallas/pallas-root". Home is a plain
+      # claim and keeps its own label, so this pattern matches only the imported root image.
+      pallasRoot = "pallas/prime-*";
+      # Patterns go into `case` unquoted (so `*` works); allow only label characters.
+      checkedPattern =
+        pattern:
+        assert lib.assertMsg (
+          builtins.match "[a-z0-9./*-]+" pattern != null
+        ) "k8s-volume-backup: unsafe exclusion pattern ${pattern}";
+        pattern;
       prepare = job: excludedPVCs: ''
         set -euo pipefail
         ${cleanup job}
@@ -31,9 +43,9 @@ _: {
           pvc=$(${zfs} get -H -o value org.rdatar:pvc "$zv")
           [ "$pvc" = "-" ] && pvc="unlabelled/$(basename "$zv")"
           ${lib.optionalString (excludedPVCs != [ ]) ''
-            # Exclude only these exact org.rdatar:pvc labels before making snapshots.
+            # Skip these org.rdatar:pvc labels (shell glob patterns) before making snapshots.
             case "$pvc" in
-              ${lib.concatMapStringsSep "|" lib.escapeShellArg excludedPVCs}) continue ;;
+              ${lib.concatStringsSep "|" (map checkedPattern excludedPVCs)}) continue ;;
             esac
           ''}
           ${zfs} snapshot "$zv@$stamp"
@@ -88,7 +100,7 @@ _: {
               "--keep-weekly 8"
               "--keep-monthly 6"
             ]
-            [ ];
+            [ pallasRoot ];
         k8s-volumes-storagebox =
           job "k8s-volumes-storagebox" "sftp:u630851-sub1@u630851.your-storagebox.de:restic/ceres-k8s"
             "ssh -p 23 -i ${config.age.secrets.storagebox-ssh-key.path} -o StrictHostKeyChecking=accept-new u630851-sub1@u630851.your-storagebox.de -s sftp"
@@ -102,6 +114,7 @@ _: {
               # Reconstructible metrics stay in the onsite backup; ntfy remains offsite.
               "monitoring/prometheus-lab-prometheus-db-prometheus-lab-prometheus-0"
               "monitoring/prometheus-lab-prometheus-db-prometheus-lab-prometheus-1"
+              pallasRoot
             ];
       };
 
