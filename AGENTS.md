@@ -67,6 +67,8 @@ Hosts are defined in `modules/hosts.nix` with their class and architecture:
 | `europa` | nixos | x86_64 | k3s worker, Warpgate recovery bastion, watchdog (no home-manager) |
 | `ganymede` | nixos | x86_64 | k3s GPU worker (Tesla P100), `pallas` microVM, backups (no home-manager) |
 
+`pallas` (the albedo VM) is also defined outside easy-hosts as `nixosConfigurations.pallas` (`modules/nixos/pallas/kubevirt.nix`, KubeVirt guest, ADR 0017); `modules/nixos/pallas/guest.nix` holds what it shares with the ganymede microVM.
+
 `perClass` applies `self.modules.<class>.default`, and `shared` applies `self.modules.generic.shared`. Each host directory (`hosts/{name}/`) holds `default.nix`, `hardware-configuration.nix`, and `disks.nix` or `user.nix` as needed. Everything else is opted into by importing aspects (such as `self.modules.nixos.graphical` or `self.modules.nixos.rdatar`).
 
 ### Module hierarchy
