@@ -38,8 +38,10 @@
 
       # Durable home on its own nas-iscsi disk (KubeVirt disk serial "pallas-home"): ext4 on
       # the whole device, no partition table, so ceres' zvol backup mounts it unchanged.
-      # Formatted on first boot only when the device holds no filesystem. Mounted in the
-      # initrd because activation creates /home/rdatar before ordinary mounts.
+      # autoFormat is for the first boot only: it formats when blkid sees no filesystem, so on
+      # the durable disk a read glitch at boot could format /home. Remove it once the real
+      # disk is formatted (ADR 0017 step 5). Mounted in the initrd because activation creates
+      # /home/rdatar before ordinary mounts.
       fileSystems."/home" = {
         device = "/dev/disk/by-id/virtio-pallas-home";
         fsType = "ext4";
