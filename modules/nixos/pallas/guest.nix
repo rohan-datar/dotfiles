@@ -135,6 +135,10 @@
         # Long-lived user services without an interactive login.
         users.users.rdatar.linger = true;
 
+        # The units log into ALBEDO_HOME; on a fresh /home it must exist before they start,
+        # or systemd fails at the STDOUT step (status 209).
+        systemd.tmpfiles.rules = [ "d ${albedoHome} 0700 rdatar users -" ];
+
         # Mirrors upstream nix/home-manager/module.nix (albedo 96aeaa8): the CLI recognises
         # the stable albedo.service name for lifecycle operations.
         systemd.user.services.albedo = {
