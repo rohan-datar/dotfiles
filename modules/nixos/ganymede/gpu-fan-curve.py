@@ -6,10 +6,10 @@ telemetry loss, a stalled blower or a missing controller sets or keeps full
 duty, and the unit exits so systemd restarts it and ntfy pages.
 
 Curve from the slot-6 qualification (2026-12-10): a 40% knob aborted at 78 C
-under sustained load, ~55% plateaued at 70-72 C, ~75% at 64-65 C, 100% at
-61 C. So this holds ~25% at idle, ramps to 100% by 72 C, and settles around
-65 C under sustained load. The OCSD bridge (chassis fans at GPU+15) and the
-card's own thermal limits remain underneath as independent layers.
+under sustained load, ~55% plateaued at 70-72 C, ~75% at 64-65 C, 100% at 61 C.
+So this holds 25% at idle (up to 48 C), ramps to 100% by 72 C, and settles
+around 65 C under sustained load. The OCSD bridge (chassis fans at GPU+15) and
+the card's own thermal limits remain underneath as independent layers.
 """
 
 import os
@@ -25,7 +25,10 @@ NVIDIA_SMI = os.environ.get("NVIDIA_SMI", "nvidia-smi")
 LOOP = float(os.environ.get("LOOP_SECONDS", "2"))
 MIN_DUTY = 20.0  # %, anti-stall floor for the blower
 # Temperature (C) -> duty (%), linear in between, clamped at both ends.
-CURVE = ((40, 25.0), (55, 45.0), (65, 70.0), (72, 100.0))
+# 25% holds to 48 C: with a model resident in VRAM (llm/llama-server) the
+# P100 idles in P0 at ~34 W and 43-44 C, which the old 40 C knee turned into
+# ~30% duty at idle (2026-12-18).
+CURVE = ((48, 25.0), (55, 45.0), (65, 70.0), (72, 100.0))
 SMI_FAILURES = 10  # consecutive failed reads before giving up (restart + ntfy)
 HWMON_FAILURES = 5  # consecutive missing-controller loops before giving up
 STALL_LOOPS = 5  # consecutive stalled-RPM reads before giving up
