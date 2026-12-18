@@ -26,6 +26,8 @@
         # QEMU guest agent, qcow2 image builder.
         "${modulesPath}/virtualisation/kubevirt.nix"
         self.modules.nixos.pallas-guest
+        # Man pages only, as on every host; no -doc outputs (python311's fails to build).
+        self.modules.nixos.documentation
       ];
 
       nixpkgs = {
