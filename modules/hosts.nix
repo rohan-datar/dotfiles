@@ -46,6 +46,9 @@
       ganymede = {
         class = "nixos";
       };
+      pallas = {
+        class = "nixos";
+      };
     };
   };
 }
