@@ -98,9 +98,10 @@
       ganymede = {
         lanAddress = "10.10.1.15";
       };
-      # albedo microVM guest on ganymede (modules/nixos/ganymede/pallas-vm.nix).
+      # The albedo VM (ADR 0017): KubeVirt on the cluster, reached over its SSH LoadBalancer VIP
+      # (oort-cloud homelab.pallasSshVip). Its web UI goes through the gateway, not this address.
       pallas = {
-        lanAddress = "10.10.1.16";
+        lanAddress = "10.10.2.29";
       };
       # External HAOS VM endpoint, not a managed flake host.
       homeassistant = {

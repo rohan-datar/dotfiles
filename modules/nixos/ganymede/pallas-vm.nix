@@ -4,6 +4,9 @@ let
   name = "pallas";
   # Locally administered MAC (second nibble 2); stable so the router sees one client.
   mac = "02:a1:be:d0:00:01";
+  # The microVM's own LAN address, kept for rollback after the KubeVirt cut-over (ADR 0017);
+  # topology's pallas entry now names the KubeVirt VM.
+  microvmAddress = "10.10.1.16";
   tap = "vm-${name}";
   stateDir = "/var/lib/microvms/${name}";
   # The guest writes a consistent copy of its state here nightly (virtiofs share);
@@ -98,7 +101,7 @@ let
         networks."20-lan" = {
           matchConfig.MACAddress = mac;
           networkConfig = {
-            Address = [ "${topology.hosts.${name}.lanAddress}/19" ];
+            Address = [ "${microvmAddress}/19" ];
             Gateway = topology.gatewayAddress;
             DNS = [ topology.gatewayAddress ];
             DHCP = "no";
