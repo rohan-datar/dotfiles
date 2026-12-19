@@ -164,8 +164,11 @@ in
       microvm.vms.${name} = {
         inherit pkgs;
         config = guest;
+        # Not autostarted since the cut-over to the KubeVirt VM (ADR 0017, 2026-12-19): two
+        # running pallas machines would share one albedo state, Discord bot and notes-sync
+        # identity. Kept defined for rollback (`systemctl start microvm@pallas`) until step 8.
+        autostart = false;
       };
-      microvm.autostart = [ name ];
 
       # Host scripted networking does not manage the tap microvm.nix creates; enslave it
       # to br0 once the tap exists (the VM itself sits directly on the LAN).
