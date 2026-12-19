@@ -31,9 +31,18 @@ let
 in
 {
   "smbcredentials.age".publicKeys = [ owner ] ++ desktop;
-  "nix-access-tokens.conf.age".publicKeys = [ owner ] ++ desktop ++ servers;
+  "nix-access-tokens.conf.age".publicKeys = [
+    owner
+    pallas
+  ]
+  ++ desktop
+  ++ servers;
   "smtp-password.age".publicKeys = [ owner ] ++ desktop ++ servers;
-  "upgrade-ntfy-env.age".publicKeys = [ owner ] ++ servers;
+  "upgrade-ntfy-env.age".publicKeys = [
+    owner
+    pallas
+  ]
+  ++ servers;
   "k3s-token.age".publicKeys = [ owner ] ++ servers;
   "gatus-env.age".publicKeys = [
     owner
@@ -45,10 +54,10 @@ in
     callisto
   ];
   "storagebox-ssh-key.age".publicKeys = [ owner ] ++ servers;
-  # Every NixOS host substitutes from the Storage Box binary cache.
   "storagebox-netrc.age".publicKeys = [
     owner
     home-desktop
+    pallas
   ]
   ++ servers;
   "restic-password.age".publicKeys = [ owner ] ++ servers;
