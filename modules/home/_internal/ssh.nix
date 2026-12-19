@@ -53,6 +53,7 @@ in
           "callisto" = homelab topology.hosts.callisto.lanAddress;
           "io" = homelab topology.hosts.io.lanAddress;
           "ganymede" = homelab topology.hosts.ganymede.lanAddress;
+          "pallas" = homelab topology.hosts.pallas.lanAddress;
 
           "github.com" = {
             KexAlgorithms = pqKex;
