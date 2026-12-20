@@ -23,6 +23,7 @@ in
     self.modules.nixos.albedo-ops # albedo VM: observe + deploy-merged-main (tiers)
     self.modules.nixos.mail # msmtp transport for backup failure mail
     self.modules.nixos.media-storage
+    self.modules.nixos.ups-secondary # on the SKE UPS; follows ganymede's CyberPower (same circuit)
   ];
 
   # Termix: add only this host's public key here, not the private key.
@@ -109,6 +110,8 @@ in
       iptables -I nixos-fw 1 -i enp1s0 -s ${topology.gatewayAddress}/32 -d ${topology.hosts.europa.lanAddress}/32 -p tcp --dport 8888 -j nixos-fw-accept
     '';
   };
+
+  homelab.ups.wakeOnLanInterface = "enp1s0";
 
   system.stateVersion = "25.11";
 }

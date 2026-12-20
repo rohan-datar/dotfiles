@@ -29,6 +29,7 @@ in
     self.modules.nixos.nas-metrics # zfs + smartctl exporters
     self.modules.nixos.auto-upgrade # unattended upgrades
     self.modules.nixos.albedo-ops # albedo VM: observe + deploy-merged-main (tiers)
+    self.modules.nixos.ups-secondary # shuts down when ganymede's UPS says so
   ];
 
   # Termix: add only this host's public key here, not the private key.
@@ -106,6 +107,8 @@ in
   };
 
   system.autoUpgrade.dates = "*-*-* 05:00";
+
+  homelab.ups.wakeOnLanInterface = "enp2s0";
 
   system.stateVersion = "25.11";
 }
