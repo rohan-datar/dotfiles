@@ -7,6 +7,7 @@ let
         inherit (inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system})
           omp
           antigravity-hub
+          chatgpt
           ;
         inherit (inputs.albedo.packages.${pkgs.stdenv.hostPlatform.system}) albedo;
         inherit (inputs.albedo.packages.${pkgs.stdenv.hostPlatform.system}) albedo-desktop;
