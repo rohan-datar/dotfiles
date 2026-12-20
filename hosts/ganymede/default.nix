@@ -162,7 +162,8 @@ in
     '';
   };
 
-  homelab.ups.wakeOnLanInterface = "ens1f0";
+  # No Wake-on-LAN: the ixgbe 10GbE port rejects magic-packet wake ("unsupported WoL mode"),
+  # and ganymede starts from the BIOS "power on after AC loss" when the CyberPower comes back.
 
   system.stateVersion = "25.11";
 }
