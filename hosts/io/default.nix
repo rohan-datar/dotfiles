@@ -17,6 +17,7 @@ in
     self.modules.nixos.albedo-ops # albedo VM: observe + deploy-merged-main (tiers)
     self.modules.nixos.mail # msmtp transport for backup failure mail
     self.modules.nixos.k3s-etcd-restic # offsite etcd snapshots + server token (Storage Box)
+    self.modules.nixos.ups-secondary # on the SKE UPS; follows ganymede's CyberPower (same circuit)
   ];
 
   # Host-local SSH access. Keep these keys out of the shared root key list.
@@ -57,6 +58,8 @@ in
 
   # etcd server: own upgrade window, apart from the other servers (see auto-upgrade.nix).
   system.autoUpgrade.dates = "*-*-* 04:00";
+
+  homelab.ups.wakeOnLanInterface = "enp1s0";
 
   system.stateVersion = "25.11";
 }

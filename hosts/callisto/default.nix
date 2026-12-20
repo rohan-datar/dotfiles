@@ -18,6 +18,7 @@ in
     self.modules.nixos.mail # msmtp transport for backup failure mail
     self.modules.nixos.auto-upgrade # unattended upgrades; last (most critical)
     self.modules.nixos.albedo-ops # albedo VM: observe + deploy-merged-main (tiers)
+    self.modules.nixos.ups-secondary # shuts down when ganymede's UPS says so
   ];
 
   # Host-local SSH access. Keep these keys out of the shared root key list.
@@ -82,6 +83,8 @@ in
       iptables -A nixos-fw -p tcp -s 10.42.0.0/16 --dport 9100 -j nixos-fw-accept
     '';
   };
+
+  homelab.ups.wakeOnLanInterface = "eno1";
 
   system.stateVersion = "25.11";
 }
