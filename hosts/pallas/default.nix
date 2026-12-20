@@ -36,6 +36,11 @@ in
     };
   };
 
+  systemd.user.services.albedo.serviceConfig = {
+    MemoryHigh = "75%";
+    MemoryMax = "85%";
+  };
+
   # The guest's own address (binds the listener) and the gateway's Envoy, which connects
   # from the nodes' cilium_host addresses in the pod CIDR.
   pallas.webAllow = [
@@ -43,8 +48,6 @@ in
     "10.42.0.0/16"
   ];
 
-  # App-consistent copy of the albedo database inside /home, written before ceres
-  # snapshots the volume (01:00): online SQLite backup, integrity-checked, then swapped in.
   systemd.services.albedo-db-backup = {
     description = "Consistent copy of the albedo database for the volume backup";
     serviceConfig = {
