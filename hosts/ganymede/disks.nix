@@ -72,4 +72,34 @@
       };
     };
   };
+
+  # NVMe data disk (TIMETEC 1 TB, PCIe x4 adapter in a CPU 1 slot) for LLM model files.
+  # Formatted by hand on 2026-12-21 and deliberately not in disko, so no disko run can wipe it.
+  # No redundancy: only re-downloadable data belongs here. nofail: the host boots without it.
+  fileSystems."/mnt/models" = {
+    device = "/dev/disk/by-label/models";
+    fsType = "ext4";
+    options = [
+      "nofail"
+      "noatime"
+      "x-systemd.device-timeout=10s"
+    ];
+  };
+
+  # Directories behind the Kubernetes local PVs (oort-cloud infrastructure/storage). Created only
+  # once the disk is mounted: without it they don't exist, so pods fail to start instead of
+  # filling the boot SSD. tmpfiles would create them on the root filesystem.
+  systemd.services.models-volumes = {
+    description = "Create the Kubernetes volume directories on /mnt/models";
+    wantedBy = [ "multi-user.target" ];
+    unitConfig.RequiresMountsFor = [ "/mnt/models" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+    };
+    # 10001 is the UID/GID the llm and llm-bench pods run as.
+    script = ''
+      install -d -m 0750 -o 10001 -g 10001 /mnt/models/llm /mnt/models/llm-bench
+    '';
+  };
 }
