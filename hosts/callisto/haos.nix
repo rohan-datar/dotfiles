@@ -8,7 +8,7 @@ in
   # Cold shutdown costs ~40s on host shutdown and re-enumerates cleanly at boot.
   virtualisation.libvirtd.onShutdown = "shutdown";
   # Bounded so a stuck guest can't use up the UPS battery during a power-cut shutdown.
-  virtualisation.libvirtd.shutdownTimeout = 90;
+  virtualisation.libvirtd.shutdownTimeout = 180;
 
   # Blacklist host drivers for the passed-through Zigbee and Bluetooth dongles.
   # Otherwise `nixos-rebuild switch` restarts systemd-udevd, which re-probes USB

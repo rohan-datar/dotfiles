@@ -109,6 +109,7 @@ in
   system.autoUpgrade.dates = "*-*-* 05:00";
 
   homelab.ups.wakeOnLanInterface = "enp2s0";
+  homelab.ups.waitForStorageClients = true;
 
   system.stateVersion = "25.11";
 }

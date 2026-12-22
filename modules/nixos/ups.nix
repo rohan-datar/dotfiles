@@ -8,6 +8,11 @@ let
   lanCidr = "10.10.0.0/19";
   lanBroadcast = "10.10.31.255";
 
+  afterSecrets = {
+    after = [ "agenix-install-secrets.service" ];
+    wants = [ "agenix-install-secrets.service" ];
+  };
+
   # Each host turns Wake-on-LAN on for its own LAN NIC (ethtool, no renaming involved).
   wakeOnLanModule =
     {
@@ -47,10 +52,11 @@ in
   # modem). Both are on the same circuit, so the CyberPower's "on battery" is the signal for
   # the whole lab.
   #
-  # Shutdown: after 3 minutes on battery ganymede raises NUT's forced shutdown (FSD). Every
-  # NUT secondary (ceres, callisto, io, europa) shuts down; ganymede goes last, and its final
-  # step tells the CyberPower to switch its outlets off for a while and back on once mains is
-  # back. The router, switch and modem are never shut down.
+  # Shutdown: after 3 minutes on battery ganymede raises NUT's forced shutdown (FSD). io,
+  # europa, callisto and (about 20 s later) ganymede shut down. ceres holds their iSCSI and
+  # NFS disks, so it waits until those connections have closed, 4 minutes at most. ganymede's
+  # final step tells the CyberPower to switch its outlets off 6 minutes later, and back on
+  # once mains is back. The router, switch and modem are never shut down.
   #
   # Restart: hosts on the CyberPower boot from their BIOS "power on after AC loss". Hosts on
   # the SKE never see their power drop in a short outage, so ganymede wakes them over the LAN
@@ -110,10 +116,11 @@ in
               "productid = 0601"
               # After ganymede's final shutdown step the outlets go off after offdelay and
               # come back after ondelay once mains has returned. CyberPower firmware wants
-              # whole minutes, with ondelay > offdelay. offdelay also gives ceres and callisto
-              # (which start shutting down with ganymede) time to finish.
-              "offdelay = 120"
-              "ondelay = 180"
+              # whole minutes, with ondelay > offdelay. offdelay has to cover the slowest
+              # host still running then: ceres (waits up to 4 min for its storage clients)
+              # or callisto (pods, then up to 3 min for the Home Assistant VM).
+              "offdelay = 360"
+              "ondelay = 420"
             ];
           };
           upsd.listen = [
@@ -135,9 +142,14 @@ in
             user = "upsmon-local";
             type = "primary";
           };
-          # Wait up to 60 s for the secondaries to log out before ganymede shuts down itself.
-          upsmon.settings.HOSTSYNC = 60;
+          # Long enough for every secondary to see the forced shutdown (they poll every 5 s).
+          # Not longer: ceres stays logged in until ganymede's own disks are released.
+          upsmon.settings.HOSTSYNC = 15;
         };
+
+        # upsd and upsmon read their passwords at start; on a switch agenix may still be writing.
+        systemd.services.upsd = afterSecrets;
+        systemd.services.upsmon = afterSecrets;
 
         # The primary's own login never leaves this host: a random password made on first boot.
         systemd.services.nut-local-password = {
@@ -231,20 +243,74 @@ in
     };
 
   flake.modules.nixos.ups-secondary =
-    { config, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      storageClients = map (host: topology.hosts.${host}.lanAddress) [
+        "ganymede"
+        "io"
+        "europa"
+        "callisto"
+      ];
+      # Two clear checks in a row, so a client reconnecting in between is not missed.
+      shutdownAfterStorageClients = pkgs.writeShellApplication {
+        name = "shutdown-after-storage-clients";
+        runtimeInputs = [
+          pkgs.coreutils
+          pkgs.gnugrep
+          pkgs.iproute2
+          config.systemd.package
+        ];
+        text = ''
+          deadline=$((SECONDS + 240))
+          clear=0
+          while [ "$SECONDS" -lt "$deadline" ]; do
+            if connections=$(ss -Htn state established '( sport = :3260 or sport = :2049 )') \
+              && ! grep -qwF ${
+                lib.concatMapStringsSep " " (ip: "-e ${ip}") storageClients
+              } <<<"$connections"; then
+              clear=$((clear + 1))
+              if [ "$clear" -ge 2 ]; then break; fi
+            else
+              clear=0
+            fi
+            sleep 5
+          done
+          if [ "$clear" -ge 2 ]; then
+            echo "storage clients are gone after ''${SECONDS}s; shutting down"
+          else
+            echo "storage clients still connected after ''${SECONDS}s; shutting down anyway"
+          fi
+          shutdown now
+        '';
+      };
+    in
     {
       imports = [ wakeOnLanModule ];
 
-      age.secrets.nut-upsmon-remote.file = ../../secrets/nut-upsmon-remote.age;
+      options.homelab.ups.waitForStorageClients = lib.mkEnableOption "shutting down only after the other servers have released their iSCSI and NFS disks";
 
-      power.ups = {
-        enable = true;
-        mode = "netclient";
-        upsmon.monitor.${upsName} = {
-          system = "${upsName}@${topology.hosts.ganymede.lanAddress}";
-          user = remoteUser;
-          passwordFile = config.age.secrets.nut-upsmon-remote.path;
-          type = "secondary";
+      config = {
+        age.secrets.nut-upsmon-remote.file = ../../secrets/nut-upsmon-remote.age;
+
+        systemd.services.upsmon = afterSecrets;
+
+        power.ups = {
+          enable = true;
+          mode = "netclient";
+          upsmon.monitor.${upsName} = {
+            system = "${upsName}@${topology.hosts.ganymede.lanAddress}";
+            user = remoteUser;
+            passwordFile = config.age.secrets.nut-upsmon-remote.path;
+            type = "secondary";
+          };
+          upsmon.settings.SHUTDOWNCMD = lib.mkIf config.homelab.ups.waitForStorageClients (
+            lib.getExe shutdownAfterStorageClients
+          );
         };
       };
     };
