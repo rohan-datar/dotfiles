@@ -105,7 +105,12 @@ in
       );
 
       # Let the kubelet stop pods cleanly when the host shuts down or reboots.
-      services.k3s.gracefulNodeShutdown.enable = true;
+      # 150s covers the slowest pod, the pallas VM (120s); a node waits only as long as it needs.
+      services.k3s.gracefulNodeShutdown = {
+        enable = true;
+        shutdownGracePeriod = "150s";
+        shutdownGracePeriodCriticalPods = "20s";
+      };
 
       # Cilium (ADR 0013): native routing between the nodes, so no VXLAN port. Pod traffic
       # to the node arrives on Cilium's host/veth devices. The reverse-path check stays
