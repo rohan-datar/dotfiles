@@ -15,6 +15,8 @@ let
     "/dev/disk/by-id/ata-MB1000GCEEK_WCAW31VHVAE2"
     "/dev/disk/by-id/ata-MB1000GCEEK_WCAW36RKNDAF"
   ];
+  # The model SSD (disks.nix) is NVMe, so it needs its own smartctl device type.
+  nvmeDevice = "/dev/disk/by-id/nvme-TIMETEC_PCIe_3.0_1TB_TAR261002C1E0410";
 in
 {
   imports = [
@@ -72,15 +74,22 @@ in
   services.prometheus.exporters.smartctl = {
     enable = true; # :9633, scraped only by callisto
     # smartctl_exporter takes "path;type" (not smartctl's "-d" flag).
-    devices = map (device: "${device};sat") smartDevices;
+    devices = map (device: "${device};sat") smartDevices ++ [ "${nvmeDevice};nvme" ];
   };
 
   services.smartd = {
     autodetect = false;
-    devices = map (device: {
-      inherit device;
-      options = "-d sat";
-    }) smartDevices;
+    devices =
+      map (device: {
+        inherit device;
+        options = "-d sat";
+      }) smartDevices
+      ++ [
+        {
+          device = nvmeDevice;
+          options = "-d nvme";
+        }
+      ];
   };
 
   # Headless NVIDIA Tesla P100 PCIe 16GB (GP100, Pascal) in PCIe Slot 3.
