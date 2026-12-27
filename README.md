@@ -12,7 +12,7 @@ NixOS and nix-darwin flake managing seven hosts (two workstations and five homel
 | `ceres` | NixOS | `x86_64-linux` | ZFS NAS, SMB/NFS/iSCSI, k3s control plane (tainted) |
 | `callisto` | NixOS | `x86_64-linux` | Home Assistant VM (`haos`), Gatus, speedtest, k3s control plane |
 | `europa` | NixOS | `x86_64-linux` | k3s worker, Warpgate recovery bastion, callisto watchdog |
-| `ganymede` | NixOS | `x86_64-linux` | k3s GPU worker (Tesla P100), `pallas` microVM, OneDev/NAS backups |
+| `ganymede` | NixOS | `x86_64-linux` | k3s GPU worker (Tesla P100), OneDev/NAS backups |
 
 ## Layout
 

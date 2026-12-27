@@ -1,8 +1,7 @@
 { inputs, self, ... }:
 {
-  # The albedo host itself (ADR 0012), shared by both ways of running pallas: the microVM on
-  # ganymede (modules/nixos/ganymede/pallas-vm.nix) and the KubeVirt VM (hosts/pallas, ADR 0017).
-  # Hypervisor, disks, networking and backup stay with each of those.
+  # The albedo host itself (ADR 0012), imported by the KubeVirt VM (hosts/pallas, ADR 0017).
+  # Hypervisor, disks, networking and backup stay in hosts/pallas.
   flake.modules.nixos.pallas-guest =
     {
       config,
@@ -68,8 +67,8 @@
 
         services.openssh = {
           enable = true;
-          # Host keys live under /var/lib/ssh: on the microVM /etc is tmpfs, and the KubeVirt
-          # VM takes the same files over at cut-over, so clients keep one known host key.
+          # Host keys live under /var/lib/ssh, carried over from the retired microVM at the
+          # 2026-12-19 cut-over, so clients keep one known host key.
           hostKeys = [
             {
               path = "/var/lib/ssh/ssh_host_ed25519_key";

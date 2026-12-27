@@ -85,7 +85,7 @@ Each file contributes one or more aspects under `flake.modules.nixos.*` or `flak
 
 `callisto` imports generic `libvirt` plus `hosts/callisto/haos.nix`, which owns USB passthrough blacklisting, shutdown behavior, and the `haos-domain` service backed by `hosts/callisto/haos.xml`.
 
-`ganymede` imports `pallas-vm`, which runs the persistent `albedo` microVM (`10.10.1.16`) bridged onto `br0`, plus `gpu-metrics` and `ocsd-thermal-bridge` for its Tesla P100.
+`ganymede` imports `gpu-metrics` and `ocsd-thermal-bridge` for its Tesla P100. The `albedo` VM, `pallas`, is a KubeVirt guest on the cluster (`hosts/pallas`).
 
 ### Home Manager aspects (`modules/home/`)
 

@@ -115,12 +115,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Declarative microVMs (persistent albedo guest on ganymede, ADR 0012)
-    microvm = {
-      url = "github:microvm-nix/microvm.nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs";

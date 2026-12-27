@@ -65,8 +65,8 @@ Hosts are defined in `modules/hosts.nix` with their class and architecture:
 | `ceres` | nixos | x86_64 | ZFS storage, SMB/NFS/iSCSI, tainted k3s control plane (no home-manager) |
 | `callisto` | nixos | x86_64 | Home Assistant VM, Gatus, speedtest, k3s control plane (no home-manager) |
 | `europa` | nixos | x86_64 | k3s worker, Warpgate recovery bastion, watchdog (no home-manager) |
-| `ganymede` | nixos | x86_64 | k3s GPU worker (Tesla P100), `pallas` microVM, backups (no home-manager) |
-| `pallas` | nixos | x86_64 | albedo VM on KubeVirt (ADR 0017); shares `modules/nixos/pallas/guest.nix` with the ganymede microVM |
+| `ganymede` | nixos | x86_64 | k3s GPU worker (Tesla P100), backups (no home-manager) |
+| `pallas` | nixos | x86_64 | albedo VM on KubeVirt (ADR 0017); albedo itself is in `modules/nixos/pallas/guest.nix` |
 
 
 `perClass` applies `self.modules.<class>.default`, and `shared` applies `self.modules.generic.shared`. Each host directory (`hosts/{name}/`) holds `default.nix`, `hardware-configuration.nix`, and `disks.nix` or `user.nix` as needed. Everything else is opted into by importing aspects (such as `self.modules.nixos.graphical` or `self.modules.nixos.rdatar`).
