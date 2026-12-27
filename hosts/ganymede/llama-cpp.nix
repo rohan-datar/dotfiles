@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   lib,
   pkgs,
@@ -9,8 +10,7 @@ let
   host = self.meta.topology.hosts.ganymede.lanAddress;
   port = 8080;
   podCIDR = "10.42.0.0/16";
-  # Provision out of band as root:root 0600. One bare key per line, not CSV.
-  keyFile = "/etc/llama-cpp/api-keys";
+  keyFile = config.age.secrets.llama-api-keys.path;
   gpuUnits = [
     "nvidia-power-cap.service"
     "gpu-fan-curve.service"
@@ -18,6 +18,9 @@ let
   ];
 in
 {
+  # One bare key per line, not CSV: albedo, Paperless, Mealie (the same keys as in oort-cloud's apps/llm).
+  age.secrets.llama-api-keys.file = ../../secrets/llama-api-keys.age;
+
   services.llama-cpp = {
     enable = true;
     package = import ./llama-package.nix {
@@ -48,7 +51,6 @@ in
     bindsTo = gpuUnits;
     unitConfig = {
       RequiresMountsFor = [ "/mnt/models/llm" ];
-      ConditionPathExists = keyFile;
     };
     environment = {
       HOME = "/var/lib/llama-cpp";

@@ -62,4 +62,8 @@ in
   ++ servers;
   "restic-password.age".publicKeys = [ owner ] ++ servers;
   "nut-upsmon-remote.age".publicKeys = [ owner ] ++ servers;
+  "llama-api-keys.age".publicKeys = [
+    owner
+    ganymede
+  ];
 }
