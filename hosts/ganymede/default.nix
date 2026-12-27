@@ -36,7 +36,6 @@ in
     self.modules.nixos.mail # msmtp transport for backup failure mail
     self.modules.nixos.onedev-restic # offsite OneDev backup (Storage Box)
     self.modules.nixos.restic-nas-target # on-site repo for ceres k8s volume backups
-    self.modules.nixos.pallas-vm # persistent albedo microVM on br0 (ADR 0012)
     self.modules.nixos.ups-primary # CyberPower over USB: NUT server, lab power-cut shutdown, wake-up
   ];
 
@@ -129,7 +128,7 @@ in
     '';
   };
 
-  # Keep the microVM's LAN bridge L2-only for transit frames, as on callisto:
+  # Keep the LAN bridge (from the retired pallas microVM) L2-only for transit frames, as on callisto:
   # k3s-node loads br_netfilter, but bridged guest traffic must not go through
   # Kubernetes/Cilium's IP FORWARD hooks. The guest runs its own firewall.
   boot.kernel.sysctl = {
