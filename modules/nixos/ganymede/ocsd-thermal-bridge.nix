@@ -25,8 +25,7 @@
       # Publish GPU+10 so iLO's fan curve engages earlier: without it the fans
       # peaked at ~47% duty and the Q3_K_M case tripped 78 C at 140 W.
       publishOffset = 10;
-      # GPU work is k3s pods, not host units: keep the module's no-op placeholder.
-      workloadUnits = [ ];
+      workloadUnits = [ "llama-cpp.service" ];
     };
 
     systemd.services.gen9-t4-ocsd = {

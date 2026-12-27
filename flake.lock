@@ -882,6 +882,39 @@
         "type": "github"
       }
     },
+    "p100-nixpkgs": {
+      "locked": {
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "github"
+      }
+    },
+    "p100-series": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1798355301,
+        "narHash": "sha256-n9+AicdgFwidKOpVtGNnh88w7rQSVIkT9dxLWEBMc40=",
+        "owner": "wispoffates",
+        "repo": "llama.cpp",
+        "rev": "8833c7b36e37220437df66a0984ee38f1daf3217",
+        "type": "github"
+      },
+      "original": {
+        "owner": "wispoffates",
+        "ref": "p100-series-v5.68",
+        "repo": "llama.cpp",
+        "type": "github"
+      }
+    },
     "paneru": {
       "inputs": {
         "crane": "crane",
@@ -1032,6 +1065,8 @@
         "nix-index-database": "nix-index-database",
         "nix-wrapper-modules": "nix-wrapper-modules",
         "nixpkgs": "nixpkgs_2",
+        "p100-nixpkgs": "p100-nixpkgs",
+        "p100-series": "p100-series",
         "paneru": "paneru",
         "ragenix": "ragenix",
         "rust-overlay": "rust-overlay",

@@ -115,6 +115,15 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Keep the tested CUDA 12.9 toolchain independent of host upgrades.
+    p100-nixpkgs.url = "github:NixOS/nixpkgs/c555305170f8bdcc9d420912c04cdf3d6d61d08c";
+
+    # Update ganymede's P100 engine by release tag, without evaluating the fork's flake.
+    p100-series = {
+      url = "github:wispoffates/llama.cpp/p100-series-v5.68";
+      flake = false;
+    };
+
     llm-agents = {
       url = "github:numtide/llm-agents.nix";
       inputs.nixpkgs.follows = "nixpkgs";
