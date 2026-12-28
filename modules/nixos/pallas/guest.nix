@@ -124,6 +124,9 @@
           pkgs.pkl # render oort-cloud (CI pins the same 0.32.x)
           pkgs.go # pin-policy tests
           pkgs.actionlint
+          # Gemini models for albedo, which runs Google's unmodified CLI as a coding agent over
+          # ACP (`agy acp`). Sign in once with `agy login --no-browser`.
+          pkgs.antigravity-cli
         ];
 
         # Generic Linux binaries (uv-managed tools, prebuilt CLIs) run inside this VM.
