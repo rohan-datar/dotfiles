@@ -63,6 +63,7 @@ in
     pkgs.beeper
     pkgs.mpv
     inputs.editorconfig.packages.${system}.rdmacs
+    inputs.renux.packages.${system}.renux
     inputs.zen-browser.packages.${system}.default
   ];
 
