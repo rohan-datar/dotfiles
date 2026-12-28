@@ -13,8 +13,9 @@
     (modulesPath + "/installer/scan/not-detected.nix")
   ];
 
-  # TEMP for ARCTIC fan controller. Remove once the LTS moves to >7.2
-  boot.kernelPackages = pkgs.linuxPackages_latest;
+  # The ARCTIC fan controller (P100 blower) needs a kernel newer than 7.2, and the P100's last driver branch
+  # (NVIDIA 580) does not build on 7.4 yet. Move to the LTS kernel once it is newer than 7.2 and builds the driver.
+  boot.kernelPackages = pkgs.linuxPackages_7_3;
   boot.initrd.availableKernelModules = [
     "xhci_pci"
     "ehci_pci"
