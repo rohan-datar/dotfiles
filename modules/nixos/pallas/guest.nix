@@ -153,7 +153,11 @@
           serviceConfig = {
             Type = "exec";
             ExecStart = "${albedo}/bin/albedo daemon --serve";
-            Environment = unitEnv;
+            Environment = unitEnv ++ [
+              # Outside an SSH session agy tries a desktop keyring, then a legacy file name, and
+              # misses the token `agy login` saved (google-antigravity/antigravity-cli#2802).
+              "AGY_CLI_FORCE_FILE_TOKEN_STORAGE=true"
+            ];
             KillMode = "process";
             Restart = "on-failure";
             RestartSec = 3;
