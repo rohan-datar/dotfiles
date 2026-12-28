@@ -49,6 +49,8 @@ in
   # The system SSD stalled and was reset twice under load on 2026-12-28. Skip the nightly store-wide
   # read until the disk is replaced (planned after 2027-01-13).
   nix.optimise.automatic = lib.mkForce false;
+  # Unpack and compile on the NVMe (disks.nix) instead; only finished store paths go to the system SSD.
+  nix.settings.build-dir = "/mnt/models/nix-build";
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
