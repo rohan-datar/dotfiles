@@ -526,6 +526,23 @@
         "type": "github"
       }
     },
+    "ghostty": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1793829875,
+        "narHash": "sha256-ZIxZbL9eyflMf3166FFyxC0hajUz4kmNnnIZ1Bhevc8=",
+        "owner": "ghostty-org",
+        "repo": "ghostty",
+        "rev": "e95bed63330cc921f3cf2fe3d14e024396b09d43",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ghostty-org",
+        "repo": "ghostty",
+        "rev": "e95bed63330cc921f3cf2fe3d14e024396b09d43",
+        "type": "github"
+      }
+    },
     "gleam-openapi": {
       "flake": false,
       "locked": {
@@ -1050,6 +1067,44 @@
         "type": "github"
       }
     },
+    "renux": {
+      "inputs": {
+        "ghostty": "ghostty",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797937952,
+        "narHash": "sha256-DQj3c7Ln4SQfLqMIcKOJ3kHjIGWByiGsV7YUk73QTl8=",
+        "owner": "zenodea",
+        "repo": "renux",
+        "rev": "c5d4933f27941ce17cb413009803a506481f34d9",
+        "type": "github"
+      },
+      "original": {
+        "owner": "zenodea",
+        "repo": "renux",
+        "type": "github"
+      }
+    },
+    "rex": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796314905,
+        "narHash": "sha256-XsMHbwTwIsvGv53ffvOh1uXjt6u3FiDJWQxrCCQEXO0=",
+        "type": "tarball",
+        "url": "https://pkgs.superlogical.com/rex/nix/stable/1.0.1.tar.gz"
+      },
+      "original": {
+        "type": "tarball",
+        "url": "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
+      }
+    },
     "root": {
       "inputs": {
         "albedo": "albedo",
@@ -1071,6 +1126,8 @@
         "p100-series": "p100-series",
         "paneru": "paneru",
         "ragenix": "ragenix",
+        "renux": "renux",
+        "rex": "rex",
         "rust-overlay": "rust-overlay",
         "systems": "systems_3",
         "vicinae-extensions": "vicinae-extensions",

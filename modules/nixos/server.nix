@@ -8,6 +8,7 @@
     }:
     let
       inherit (pkgs.stdenv.hostPlatform) system;
+      rex = inputs.rex.packages.${system}.rex;
     in
     {
       services.openssh = {
@@ -24,7 +25,29 @@
       systemd.sockets.sshd-unix-local.enable = lib.mkForce false;
       systemd.sockets.sshd-vsock.enable = lib.mkForce false;
 
+      # Personal Rex server over SSH. No shared account or network listener.
+      # Keep the user manager alive after the last SSH client disconnects.
+      users.users.rdatar.linger = true;
+      systemd.user.services.rex = {
+        description = "Rex personal terminal server";
+        unitConfig.ConditionUser = "rdatar";
+        wantedBy = [ "default.target" ];
+        environment.REX_CGROUP_DELEGATED = "1";
+        serviceConfig = {
+          Type = "notify";
+          ExecStart = "${lib.getExe rex} server run";
+          Restart = "on-failure";
+          RestartSec = "5s";
+          # Let Rex save sessions before systemd stops the terminal processes.
+          KillMode = "mixed";
+          OOMPolicy = "continue";
+          Delegate = true;
+          DelegateSubgroup = "server";
+        };
+      };
+
       environment.systemPackages = [
+        rex
         pkgs.gcc
         pkgs.curl
         pkgs.cifs-utils

@@ -42,6 +42,16 @@
       };
     };
 
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    renux = {
+      url = "github:zenodea/renux";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     easy-hosts.url = "github:tgirlcloud/easy-hosts";
 
     import-tree.url = "github:denful/import-tree";

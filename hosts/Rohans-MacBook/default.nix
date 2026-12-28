@@ -30,6 +30,7 @@ in
     casks = [
       "beeper"
       "omnidisksweeper"
+      "rex-app"
       "windows-app"
       "vorssaint"
     ];
