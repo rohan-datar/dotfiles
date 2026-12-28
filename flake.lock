@@ -287,11 +287,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798395246,
-        "narHash": "sha256-HWTE09NDnJpobSFi2Dn/mlGuETXx9alShUaNugLOU0Y=",
+        "lastModified": 1798439699,
+        "narHash": "sha256-LbVYoWjbSD0KCUMnx6ZZonwbhB5Kjna+HVAIDhs9cGM=",
         "owner": "rohan-datar",
         "repo": "editorconfig",
-        "rev": "8d826c61f1433a8f57e8a9df57390d5e7d075f8b",
+        "rev": "5a5fa9daf7abb77631deba83b6bbe9c6872063fa",
         "type": "github"
       },
       "original": {
