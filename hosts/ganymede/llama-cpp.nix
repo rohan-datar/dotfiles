@@ -24,10 +24,7 @@ in
   services.llama-cpp = {
     enable = true;
     package = import ./llama-package.nix {
-      pkgs = import inputs.p100-nixpkgs {
-        inherit (pkgs.stdenv.hostPlatform) system;
-        config.allowUnfree = true;
-      };
+      inherit pkgs;
       src = inputs.p100-series;
     };
     settings = {

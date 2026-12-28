@@ -882,22 +882,6 @@
         "type": "github"
       }
     },
-    "p100-nixpkgs": {
-      "locked": {
-        "lastModified": 1796087880,
-        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "NixOS",
-        "repo": "nixpkgs",
-        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
-        "type": "github"
-      }
-    },
     "p100-series": {
       "flake": false,
       "locked": {
@@ -1065,7 +1049,6 @@
         "nix-index-database": "nix-index-database",
         "nix-wrapper-modules": "nix-wrapper-modules",
         "nixpkgs": "nixpkgs_2",
-        "p100-nixpkgs": "p100-nixpkgs",
         "p100-series": "p100-series",
         "paneru": "paneru",
         "ragenix": "ragenix",
