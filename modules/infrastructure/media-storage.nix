@@ -35,6 +35,7 @@ in
         /mnt/data-pool/data-share/paperless-inbox ${podClients}
         /mnt/data-pool/paperless-export ${podClients}
         /mnt/data-pool/immich ${podClients}
+        /mnt/data-pool/photo-archive ${podClients}
       '';
     };
     networking.firewall.extraCommands = lib.concatMapStrings (ip: ''

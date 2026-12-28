@@ -1,7 +1,10 @@
 _:
 let
   dataset = "data-pool/immich";
-  path = "/mnt/${dataset}";
+  # Large collections copied in from a relative's own disks, one directory per Immich user. Immich
+  # mounts it read-only as external libraries. Its own dataset, so the off-site job never sees it:
+  # those disks are the off-site copy. If they go away, back this up first.
+  archive = "data-pool/photo-archive";
   uid = 2283; # runAsUser of the Immich pods (oort-cloud apps/immich)
 in
 {
@@ -40,10 +43,10 @@ in
       };
 
       systemd.services.immich-dataset = {
-        description = "ZFS dataset for the Immich library";
+        description = "ZFS datasets for the Immich library and photo archive";
         after = [ "zfs-mount.service" ];
         requires = [ "zfs-mount.service" ];
-        # Export the dataset, never the empty directory underneath it.
+        # Export the datasets, never the empty directories underneath them.
         before = [ "nfs-server.service" ];
         wantedBy = [
           "multi-user.target"
@@ -55,9 +58,12 @@ in
         };
         script = ''
           # 1M records suit whole-file reads of photos and videos; small files still use small blocks.
-          ${zfs} list -H ${dataset} >/dev/null 2>&1 || ${zfs} create -o recordsize=1M ${dataset}
-          chown immich:immich ${path}
-          chmod 0750 ${path}
+          for ds in ${dataset} ${archive}; do
+            ${zfs} list -H "$ds" >/dev/null 2>&1 || ${zfs} create -o recordsize=1M "$ds"
+            chown immich:immich "/mnt/$ds"
+            chmod 0750 "/mnt/$ds"
+          done
+          install -d -o immich -g immich -m 0750 /mnt/${archive}/kiran
         '';
       };
 
@@ -114,6 +120,7 @@ in
       # give its space back within two weeks.
       services.sanoid = {
         datasets.${dataset}.useTemplate = [ "photos" ];
+        datasets.${archive}.useTemplate = [ "photos" ];
         templates.photos = {
           hourly = 24;
           daily = 14;
