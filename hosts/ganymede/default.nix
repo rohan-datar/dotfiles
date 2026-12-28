@@ -46,6 +46,10 @@ in
     "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBM22JUfYpbyOxs21isEzjMhMazG9G+RJTtui9m6EcO0Cy6sfov7POQJ1TrIVDjc/nW555rklsCyc4aNEAfir4jsMh/eRl9OgjdrxtvZ8LtrHoC3nYCpiXyK23o9P/UWegA== ganymede-termix"
   ];
 
+  # The system SSD stalled and was reset twice under load on 2026-12-28. Skip the nightly store-wide
+  # read until the disk is replaced (planned after 2027-01-13).
+  nix.optimise.automatic = lib.mkForce false;
+
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
