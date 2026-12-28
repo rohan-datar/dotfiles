@@ -100,6 +100,8 @@
     # 10001 is the UID/GID the llm and llm-bench pods run as.
     script = ''
       install -d -m 0750 -o 10001 -g 10001 /mnt/models/llm /mnt/models/llm-bench
+      # Nix build scratch space (nix.settings.build-dir in default.nix).
+      install -d -m 0755 -o root -g root /mnt/models/nix-build
     '';
   };
 }
