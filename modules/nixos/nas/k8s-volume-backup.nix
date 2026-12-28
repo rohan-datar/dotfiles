@@ -134,6 +134,9 @@ _: {
           # clones mounted in the prepare step would be invisible to restic. Mount in the
           # host namespace instead (/run/<job> is 0700 root).
           serviceConfig.PrivateTmp = lib.mkForce false;
+          # Unmounting and destroying every clone already takes over a minute, close to systemd's
+          # 90 s default, and grows with each app volume.
+          serviceConfig.TimeoutStopSec = "15min";
         })
         // {
           k8s-storage-datasets.postStart = ''
