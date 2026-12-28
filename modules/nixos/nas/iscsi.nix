@@ -33,7 +33,11 @@ in
         "target_core_mod"
         "iscsi_target_mod"
       ];
-      environment.systemPackages = [ pkgs.targetcli-fb ];
+      environment.systemPackages = [
+        # Its Python metadata is named "targetcli", which nixpkgs' new check rejects.
+        # Drop the override when NixOS/nixpkgs#608011 lists targetcli-fb as fixed.
+        (pkgs.targetcli-fb.overridePythonAttrs { dontCheckPythonMetadata = true; })
+      ];
 
       users.groups.${csiUser} = { };
       users.users.${csiUser} = {
