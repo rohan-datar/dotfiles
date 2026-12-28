@@ -27,6 +27,11 @@ _: {
       # so the zvol keeps the label of that claim, never "pallas/pallas-root". Home is a plain
       # claim and keeps its own label, so this pattern matches only the imported root image.
       pallasRoot = "pallas/prime-*";
+      # Immich's geodata and model downloads.
+      immichCaches = [
+        "immich/immich-cache"
+        "immich/immich-ml-cache"
+      ];
       # Patterns go into `case` unquoted (so `*` works); allow only label characters.
       checkedPattern =
         pattern:
@@ -100,7 +105,7 @@ _: {
               "--keep-weekly 8"
               "--keep-monthly 6"
             ]
-            [ pallasRoot ];
+            ([ pallasRoot ] ++ immichCaches);
         k8s-volumes-storagebox =
           job "k8s-volumes-storagebox" "sftp:u630851-sub1@u630851.your-storagebox.de:restic/ceres-k8s"
             "ssh -p 23 -i ${config.age.secrets.storagebox-ssh-key.path} -o StrictHostKeyChecking=accept-new u630851-sub1@u630851.your-storagebox.de -s sftp"
@@ -110,12 +115,15 @@ _: {
               "--keep-weekly 5"
               "--keep-monthly 12"
             ]
-            [
-              # Reconstructible metrics stay in the onsite backup; ntfy remains offsite.
-              "monitoring/prometheus-lab-prometheus-db-prometheus-lab-prometheus-0"
-              "monitoring/prometheus-lab-prometheus-db-prometheus-lab-prometheus-1"
-              pallasRoot
-            ];
+            (
+              [
+                # Reconstructible metrics stay in the onsite backup; ntfy remains offsite.
+                "monitoring/prometheus-lab-prometheus-db-prometheus-lab-prometheus-0"
+                "monitoring/prometheus-lab-prometheus-db-prometheus-lab-prometheus-1"
+                pallasRoot
+              ]
+              ++ immichCaches
+            );
       };
 
       # Jobs use their own snapshot/clone name prefix, so they can't disturb each other.
