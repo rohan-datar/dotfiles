@@ -9,7 +9,8 @@ let
     # ceres itself, for pods scheduled there (PreferNoSchedule): a loopback NFS mount.
     ceres.lanAddress
   ];
-  paperlessClients = lib.concatMapStringsSep " " (
+  # Every k3s node, root squashed: pods mount these as their own non-root user.
+  podClients = lib.concatMapStringsSep " " (
     ip: "${ip}(rw,sync,no_subtree_check,root_squash)"
   ) nodeAddresses;
 in
@@ -30,9 +31,10 @@ in
       enable = true;
       exports = ''
         ${topology.mediaStorage.exportPath} ${topology.hosts.europa.lanAddress}(rw,sync,no_subtree_check,no_root_squash) ${topology.hosts.io.lanAddress}(rw,sync,no_subtree_check,root_squash) ${topology.hosts.ganymede.lanAddress}(rw,sync,no_subtree_check,root_squash) ${topology.hosts.callisto.lanAddress}(rw,sync,no_subtree_check,root_squash) ${topology.hosts.ceres.lanAddress}(rw,sync,no_subtree_check,root_squash)
-        /mnt/data-pool/paperless/media ${paperlessClients}
-        /mnt/data-pool/data-share/paperless-inbox ${paperlessClients}
-        /mnt/data-pool/paperless-export ${paperlessClients}
+        /mnt/data-pool/paperless/media ${podClients}
+        /mnt/data-pool/data-share/paperless-inbox ${podClients}
+        /mnt/data-pool/paperless-export ${podClients}
+        /mnt/data-pool/immich ${podClients}
       '';
     };
     networking.firewall.extraCommands = lib.concatMapStrings (ip: ''
