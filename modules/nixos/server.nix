@@ -27,7 +27,12 @@
 
       # Personal Rex server over SSH. No shared account or network listener.
       # Keep the user manager alive after the last SSH client disconnects.
-      users.users.rdatar.linger = true;
+      users.users.rdatar = {
+        linger = true;
+        openssh.authorizedKeys.keys = [
+          "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBGe5SVvHJdHmWRKuI8GJvqPHm51mlmrrA539P2qdPTxcyqhR1C9myEXfKPhBkzsa52b+wrZfCP77QVJHPQHBsvRHeR4lPQ4lfymPCkLplztL2SzpschBsBVwQyiisqCgGA== rex@iPhone"
+        ];
+      };
       systemd.user.services.rex = {
         description = "Rex personal terminal server";
         unitConfig.ConditionUser = "rdatar";
