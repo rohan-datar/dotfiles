@@ -12,10 +12,11 @@ MNT=/mnt/ganymede-rescue
 GIB=$((1024 * 1024 * 1024))
 
 # Identity and accounts, so the copy comes back as the same machine. Nothing else is worth keeping.
-STATE=(
-  /etc/machine-id /etc/passwd /etc/group /etc/shadow /etc/gshadow /etc/subuid /etc/subgid
-  /var/lib/nixos /var/lib/agenix /etc/rancher/node
-)
+STATE=(/etc/machine-id /etc/passwd /etc/group /etc/shadow /var/lib/agenix /etc/rancher/node)
+# Which of these exist depends on how the host manages accounts (ganymede uses userborn).
+for f in /etc/gshadow /etc/subuid /etc/subgid /var/lib/nixos /var/lib/userborn; do
+  [ ! -e "$f" ] || STATE+=("$f")
+done
 
 die() {
   echo "STOP: $*" >&2; exit 1
