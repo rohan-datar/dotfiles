@@ -18,6 +18,7 @@ _: {
           enable = true;
           brews = [
             "mas"
+            "netbirdio/tap/netbird"
           ];
           casks = [
             "zen"
