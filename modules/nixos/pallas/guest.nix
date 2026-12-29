@@ -101,7 +101,7 @@
 
         environment.systemPackages = [
           albedo
-          inputs.editorconfig.packages.${pkgs.stdenv.hostPlatform.system}.nvim-full
+          inputs.editorconfig.packages.${pkgs.stdenv.hostPlatform.system}.nvim-minimal
           pkgs.git
           pkgs.openssh
           pkgs.ripgrep
