@@ -27,6 +27,7 @@
       imports = [
         inputs.home-manager.nixosModules.home-manager
         self.modules.nixos.rdatar # owner account + SSH keys (owner-approved, 2026-11-22)
+        self.modules.nixos.rex
         self.modules.generic.ssh-known-hosts
       ];
 
