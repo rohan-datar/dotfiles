@@ -48,6 +48,14 @@ in
     "10.42.0.0/16"
   ];
 
+  services.netbird = {
+    enable = true;
+    clients.default = {
+      openFirewall = false;
+      openInternalFirewall = false;
+    };
+  };
+
   systemd.services.albedo-db-backup = {
     description = "Consistent copy of the albedo database for the volume backup";
     serviceConfig = {
