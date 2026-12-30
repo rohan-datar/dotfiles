@@ -42,6 +42,25 @@ in
   # of the files or granting the service the old pod's UID.
   users.groups.llm-models.gid = 10001;
 
+  # Model tests run as albedo from /mnt/models/bench, beside this configuration. They need to read the
+  # production models and to free the GPU by stopping this one service.
+  users.users.albedo.extraGroups = [ "llm-models" ];
+  security.sudo.extraRules = [
+    {
+      users = [ "albedo" ];
+      commands =
+        map
+          (action: {
+            command = "/run/current-system/sw/bin/systemctl ${action} llama-cpp.service";
+            options = [ "NOPASSWD" ];
+          })
+          [
+            "start"
+            "stop"
+          ];
+    }
+  ];
+
   systemd.services.llama-cpp = {
     wants = [ "network-online.target" ];
     after = gpuUnits ++ [ "network-online.target" ];
