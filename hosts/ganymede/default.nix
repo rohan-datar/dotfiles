@@ -108,7 +108,16 @@ in
   hardware = {
     graphics.enable = true;
     nvidia = {
-      branch = "legacy_580";
+      # Stay on the driver that is loaded. Another version only works after a reboot: until then nvidia-smi
+      # and CUDA fail, and the power cap, fan control and model server stop with them (2026-12-30).
+      # Go back to `branch = "legacy_580"` together with the next planned reboot.
+      package = config.boot.kernelPackages.nvidiaPackages.mkDriver {
+        version = "580.196.07";
+        sha256_64bit = "sha256-CqsFGNtTz3PEEtx/MrvIUMqV6DnYkj0N5L/0LByRac4=";
+        openSha256 = "sha256-vCC4RST8aILkEgmM9i29UEyLORLQ5eRvX2LgNypsO4U=";
+        settingsSha256 = "sha256-j7ENxh4VYIirMJSVVs2ei+NQULW5an8s4VQEwhVAqhc=";
+        persistencedSha256 = "sha256-s7nI5BlnUwwPVoDjdete6B2wjDcoVgDd0UK9aZBrk00=";
+      };
       open = false;
       nvidiaSettings = false;
       nvidiaPersistenced = true;
