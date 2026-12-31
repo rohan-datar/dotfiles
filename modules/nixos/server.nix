@@ -10,7 +10,10 @@
       inherit (pkgs.stdenv.hostPlatform) system;
     in
     {
-      imports = [ self.modules.nixos.rex ];
+      imports = [
+        self.modules.nixos.rex
+        self.modules.nixos.sshd-algorithms
+      ];
 
       services.openssh = {
         enable = true;
