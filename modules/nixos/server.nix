@@ -27,12 +27,7 @@
       systemd.sockets.sshd-vsock.enable = lib.mkForce false;
 
       # Keep the user manager alive after the last SSH client disconnects.
-      users.users.rdatar = {
-        linger = true;
-        openssh.authorizedKeys.keys = [
-          "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBGe5SVvHJdHmWRKuI8GJvqPHm51mlmrrA539P2qdPTxcyqhR1C9myEXfKPhBkzsa52b+wrZfCP77QVJHPQHBsvRHeR4lPQ4lfymPCkLplztL2SzpschBsBVwQyiisqCgGA== rex@iPhone"
-        ];
-      };
+      users.users.rdatar.linger = true;
 
       environment.systemPackages = [
         pkgs.gcc
