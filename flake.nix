@@ -127,7 +127,7 @@
 
     # Update ganymede's P100 engine by release tag, without evaluating the fork's flake.
     p100-series = {
-      url = "github:wispoffates/llama.cpp/p100-series-v5.68";
+      url = "github:wispoffates/llama.cpp/p100-series-v5.75";
       flake = false;
     };
 

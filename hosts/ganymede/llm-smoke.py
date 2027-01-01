@@ -53,7 +53,7 @@ def main() -> None:
     request("")
     models = request(key)["data"]
     windows = {m["id"]: m.get("context_length") for m in models}
-    require(windows.get("qwen4") == 131072 and windows.get("inkling") == 65536,
+    require(windows.get("qwen4") == 262144 and windows.get("inkling") == 131072,
             f"Unexpected router context limits: {windows}")
 
     schema = {
