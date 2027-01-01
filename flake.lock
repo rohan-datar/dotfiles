@@ -920,16 +920,16 @@
     "p100-series": {
       "flake": false,
       "locked": {
-        "lastModified": 1798355301,
-        "narHash": "sha256-n9+AicdgFwidKOpVtGNnh88w7rQSVIkT9dxLWEBMc40=",
+        "lastModified": 1798578297,
+        "narHash": "sha256-ZpshOOMYZgHPhuZPRAFB/4jAKAVr3u6TKhvC8XRzemc=",
         "owner": "wispoffates",
         "repo": "llama.cpp",
-        "rev": "8833c7b36e37220437df66a0984ee38f1daf3217",
+        "rev": "3cfe6f537e5985f33c33598751f749a5a919d2d4",
         "type": "github"
       },
       "original": {
         "owner": "wispoffates",
-        "ref": "p100-series-v5.68",
+        "ref": "p100-series-v5.75",
         "repo": "llama.cpp",
         "type": "github"
       }
