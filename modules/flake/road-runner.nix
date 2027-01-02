@@ -21,11 +21,7 @@
         ldflags = [ "-X main.version=${version}" ];
         env.CGO_ENABLED = "0";
 
-        # Avoid shadowing the rr debugger.
-        postInstall = ''
-          mv "$out/bin/rr" "$out/bin/lab-build"
-        '';
-        meta.mainProgram = "lab-build";
+        meta.mainProgram = "rr";
       };
     };
 }
