@@ -23,6 +23,7 @@ in
     ./hardware-configuration.nix
     ./disks.nix
     ./llama-cpp.nix
+    ./rr-image.nix
     self.modules.nixos.rdatar # admin account + ssh keys
     self.modules.nixos.server # openssh, fail2ban, ragenix, base server tools
     self.modules.nixos.intel-cpu # Xeon E5-2680 v4
