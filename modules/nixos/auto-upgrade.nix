@@ -37,7 +37,6 @@ _: {
           MemoryMax = lib.mkDefault "4G";
           OOMScoreAdjust = lib.mkDefault 500;
           OOMPolicy = "kill";
-          MemoryOOMGroup = true;
         };
       };
 
