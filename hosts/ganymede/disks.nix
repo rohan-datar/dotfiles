@@ -1,4 +1,9 @@
-{ lib, inputs, ... }:
+{
+  lib,
+  inputs,
+  pkgs,
+  ...
+}:
 {
   imports = [ inputs.disko.nixosModules.disko ];
   disko.devices.disk = {
@@ -104,4 +109,49 @@
       install -d -m 0755 -o root -g root /mnt/models/nix-build
     '';
   };
+
+  # A local PV's advertised capacity does not limit writes. Put the Road Runner
+  # workspace inside a fixed-size filesystem, never on the bare mountpoint.
+  systemd.services.rr-storage-image = {
+    description = "Prepare the Road Runner workspace image on the models NVMe";
+    unitConfig.RequiresMountsFor = [ "/mnt/models" ];
+    serviceConfig = {
+      Type = "oneshot";
+      WorkingDirectory = "/mnt/models";
+      UMask = "0077";
+    };
+    path = [
+      pkgs.e2fsprogs
+      pkgs.util-linux
+    ];
+    script = ''
+      findmnt --noheadings --mountpoint . --source /dev/disk/by-label/models
+      size=$((32 * 1024 * 1024 * 1024))
+      if [ ! -e rr.img ]; then
+        staging=$(mktemp -d .rr.XXXXXXXX)
+        trap 'rm -rf -- "$staging"' EXIT
+        # Only a mounted filesystem exposes the path kubelet binds into the pod.
+        install -d -m 0750 -o 10002 -g 10002 "$staging/root/work"
+        fallocate -l "$size" "$staging/rr.img"
+        mkfs.ext4 -m 0 -E nodiscard -d "$staging/root" "$staging/rr.img"
+        ln -T "$staging/rr.img" rr.img
+      fi
+      test -f rr.img && test ! -L rr.img || exit 1
+      test "$(stat -c %s rr.img)" = "$size"
+    '';
+  };
+
+  systemd.mounts = [
+    {
+      what = "/mnt/models/rr.img";
+      where = "/mnt/models/rr";
+      type = "ext4";
+      options = "loop,nosuid,nodev,noatime,nofail";
+      wantedBy = [ "multi-user.target" ];
+      requires = [ "rr-storage-image.service" ];
+      after = [ "rr-storage-image.service" ];
+      # Stop k3s first on shutdown, but don't require the workspace to run k3s.
+      before = [ "k3s.service" ];
+    }
+  ];
 }
