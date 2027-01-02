@@ -107,6 +107,7 @@
           pkgs.ripgrep
           pkgs.sqlite
           pkgs.rsync
+          self.packages.${pkgs.stdenv.hostPlatform.system}.road-runner
           pkgs.just
           # Remote kernels and session moves stage albedo's Python env with the host
           # interpreter; without one uv downloads a generic CPython NixOS can't run.
