@@ -10,4 +10,4 @@ Keep these local changes when syncing:
 - `council` names the models available here and avoids GitHub Copilot.
 - `leaving-pr-comments` keeps the `[!NOTE]` marker on its own line, because GitHub does not render the callout otherwise.
 
-`maintainable-python` is ours to maintain, because upstream dropped it. `tailnet-hosts`, `full-stop` and `full-send` are left out on purpose.
+`tailnet-hosts`, `full-stop` and `full-send` are left out on purpose.
