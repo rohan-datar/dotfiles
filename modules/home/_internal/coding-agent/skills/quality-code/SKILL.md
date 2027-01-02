@@ -10,6 +10,9 @@ Write code a maintainer can read, change, and replace with no context from this 
 ## Scope and workflow
 
 - **Precedence:** User requirements outrank repository instructions, which outrank local conventions, which outrank this skill. If you depart from an unsafe or coupled local pattern, explain why.
+- **Smallest complete change:** Before adding code, check whether it needs to exist, then whether the repository, the standard library, the platform, or an installed dependency already does it. Leave out options and flexibility nobody asked for. Never cut input validation, data-loss handling, security, or accessibility to make a change smaller.
+- **Root cause:** Fix a bug once where its callers share it, not in the one caller that was reported.
+- **Report omissions:** Tell the user what you left out or did not check.
 - **Diff discipline:** Touch only files required by the task; never restyle unrelated code. Before changing shared behavior, inspect all callers and tests and update every dependent file. Reuse existing types and contracts.
 - **Contract gate:** Ask before changing product behavior, public contracts, wire and storage formats, or scope. Never commit debug hacks, one-off examples, or rejected chat preferences.
 - **Honest verification:** Never claim checks you did not run.
