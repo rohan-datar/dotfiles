@@ -28,7 +28,7 @@ Phrasing: hedged, with the chain explicit. "Given A and B, C seems likely becaus
 
 A plausible hypothesis on thin evidence, where other explanations fit equally well. Worth presenting, since the user may know which is right, but mark it as a guess. For example, "This might be a workaround for a browser bug that's since been fixed, but we found no contemporary evidence of that", or "It's possible this threshold was chosen to match an SLA commitment, but no SLA doc references it."
 
-Phrasing: "One possibility is X, but we have no direct evidence." Usually lives in Competing Hypotheses, alongside other possibilities.
+Phrasing: "One possibility is X, but we have no direct evidence."
 
 ### 5. Unknown
 
@@ -40,7 +40,7 @@ Phrasing: "We searched X, Y, and Z and found no evidence of why." Be specific ab
 
 **Confidence words** imply Direct or Supported evidence and need a citation immediately adjacent. Never use them for inferences: "because", "the reason is", "was designed to" (claims author intent), "fixes" / "addresses" / "solves" (claims the change achieved its goal), "the team decided" (claims a group decision happened).
 
-**Hedges** signal interpretation, not report. Use them liberally in What We Can Reasonably Infer: "appears to", "seems to", "likely", "suggests", "is consistent with", "one reading is", "plausibly", "may have been", "the evidence points toward".
+**Hedges** signal interpretation, not report. Use them for inferences: "appears to", "seems to", "likely", "suggests", "is consistent with", "one reading is", "plausibly", "may have been", "the evidence points toward".
 
 **Words to avoid:**
 
@@ -68,4 +68,4 @@ An honest "we don't know" is one of the most valuable outputs. The user learns t
 
 ## Before Finalizing
 
-Before the synthesizer delivers the output, it checks every claim in "What We Found" and "What We Can Reasonably Infer". Each claim has a citation or moves to Inferred or Hypotheses. Its phrasing matches its tier. It doesn't treat code as evidence for its own intent (if it does, remove or reclassify it). The output has a "What We Don't Know" section. If no gaps are mentioned, that's suspicious. Either the evidence was unusually complete or something is being swept under the rug.
+Each claim has a citation or is marked as an inference or hypothesis, its phrasing matches its tier, and none treats code as evidence for its own intent. The answer names its gaps.
