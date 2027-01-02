@@ -5,25 +5,11 @@ description: Test code for meaningful failures that survive refactors. Use when 
 
 # Justifiable tests
 
-Add or retain a test when it catches a plausible failure that affects required behavior. Name the behavior in the test. Add a comment only when the reason is not obvious.
+Add or keep a test only when it catches a plausible failure in required behavior and pays for its maintenance cost. Follow explicit test requirements first; skip trivial getters, framework defaults, and source-text checks, and note significant untested behavior.
 
-- Derive expected results from requirements, documented contracts, or examples worked out independently of the implementation. Do not copy the implementation's logic into assertions.
-- Test observable behavior through the narrowest interface that exposes the failure. Keep assertions valid when a refactor preserves that behavior.
-- Assert exact strings, structure, or call order only when the contract requires them. Avoid checks of incidental wording or source text. Use snapshots only when the captured output is the behavior under test.
-- Cover distinct failure modes. Extend existing tests before adding overlapping cases. Prioritize regressions, consequential boundaries, and error paths. For a regression, verify that the test fails for the original defect and passes with the fix when feasible.
-- Keep setup deterministic and readable. Inject or fake the clock and random seed; never sleep to await async work. Log seeds on failure so randomized failures reproduce from logs alone. Reuse fixtures when they clarify the scenario. Mock external boundaries only as needed.
-- Follow explicit test requirements. Otherwise, skip tests whose maintenance cost exceeds the failures they are likely to catch. Briefly explain significant behavior left untested.
-
-## When examples are weak
-
-Reach for these only when their maintenance cost still passes the rule above.
-
-- Prefer property tests over more examples when you can state a property without copying the implementation's logic: parse/print or encode/decode round-trips, idempotence, order-independence, invariant preservation, monotonicity. Favor empty, single, duplicate, unsorted, max-size, and Unicode inputs. Commit shrunk counterexamples as example regressions; generators may miss them later. Use an existing property library. Never add a dependency for one test.
-- When direct assertions are hard, compare against a reference too simple to share the bug: brute-force scans for optimized queries, trivial cache models, or the old implementation during refactoring.
-- For caches, queues, state machines, and other lifecycle code, compare random operation sequences against a simple model, such as a map. Catch ordering and interleaving bugs that single-operation examples miss.
-- When storage backends, API clients, or fakes must agree, run one parametrized conformance suite against all implementations. Prefer a fake verified by the real implementation's tests to a mock.
-- Assert error postconditions, not just failure: unchanged state, no partial writes, idempotent retries. Check error kinds or codes rather than messages.
-- For storage and wire formats, commit payloads from old versions and verify current code reads them. Never regenerate compatibility fixtures with current code; that tests the code against itself.
-- Fuzz parsers, decoders, and deserializers that accept untrusted input. Assert they neither crash nor hang. Seed the corpus with past regressions.
-
-If expected behavior is unclear, check existing requirements and conventions. Ask the user only when unresolved ambiguity changes what the test should assert.
+- **Test contracts, not internals.** Call the narrowest domain or public interface that exposes the failure. Derive expected values from contracts or hand-worked examples, never copied implementation logic. Assert error kinds or codes and postconditions (unchanged state, no partial writes, idempotent retries), not message text or mock call order. Snapshot only full-output contracts.
+- **Prefer property-based testing where it fits.** For parsers, encoders, normalizers, data structures, stateful code, and refactors, test general properties (round-trips, idempotence, invariants, order independence, reference oracles, or stateful models) instead of repetitive example cases. Commit shrunk counterexamples as deterministic regression tests, and use an existing library rather than adding one for a single test.
+- **Cover distinct failures.** Extend existing tests before adding overlapping cases. Prioritize regressions (confirm they fail before the fix and pass after), error paths, and boundaries (empty, zero, max, off-by-one). Put the expected behavior in the test name and comment only non-obvious intent.
+- **Stay deterministic.** Inject clocks and seeds, never sleep, and log seeds on failure. Prefer contract-tested fakes over mocks, and mock external dependencies only when needed.
+- **Use targeted techniques when they pay off.** Share one conformance suite across backends and fakes, commit frozen compatibility fixtures for old payload versions without regenerating them from current code, and fuzz untrusted parsers so they never crash or hang.
+- **Ask when requirements are ambiguous.** Ask the user only when ambiguity changes the assertion.
