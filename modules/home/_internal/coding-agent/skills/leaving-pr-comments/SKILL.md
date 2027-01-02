@@ -8,7 +8,8 @@ description: Use whenever leaving comments on GitHub.
 Prefix agent-authored GitHub comments on the user's behalf with this callout:
 
 ```md
-> [!NOTE] 🤖 **<model> responding on behalf of <user>**
+> [!NOTE]
+> 🤖 **<model> responding on behalf of <user>**
 
 Actual comment starts here.
 ```

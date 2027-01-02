@@ -1,6 +1,6 @@
 ---
 name: code-simplifier
-description: Simplify and refine recently modified code for clarity, consistency, and maintainability while preserving behavior.
+description: Simplify recently modified code for clarity and maintainability while preserving behavior. Use when asked to simplify or clean up code, or from council.
 license: Apache-2.0
 ---
 
