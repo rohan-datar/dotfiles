@@ -29,6 +29,7 @@
         self.modules.nixos.rdatar # owner account + SSH keys (owner-approved, 2026-11-22)
         self.modules.nixos.rex
         self.modules.generic.ssh-known-hosts
+        self.modules.nixos.sshd-algorithms
       ];
 
       options.pallas.webAllow = lib.mkOption {
@@ -78,6 +79,11 @@
             {
               path = "/var/lib/ssh/ssh_host_mldsa44_ed25519_key";
               type = "mldsa44-ed25519";
+            }
+            {
+              path = "/var/lib/ssh/ssh_host_ecdsa_nistp384_key";
+              type = "ecdsa";
+              bits = 384;
             }
           ];
           settings = {

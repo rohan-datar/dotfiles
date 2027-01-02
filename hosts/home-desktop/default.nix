@@ -33,6 +33,7 @@ in
     self.modules.nixos.bluetooth
     self.modules.nixos.emulation
     self.modules.nixos.printing
+    self.modules.nixos.sshd-algorithms
   ];
 
   environment.sessionVariables = {
